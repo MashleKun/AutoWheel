@@ -1,0 +1,17 @@
+# Webots 10/F world metres. Only the mock profile uses the visibility graph.
+demo:
+  room1001: [-5.85, -14.20, 3.142]
+  room1002: [5.85, -9.80, 0.0]
+  room1003: [5.85, 0.80, 0.0]
+  room1004: [-5.85, 12.60, 3.142]
+  consult: [1.55, 7.85, 1.571]
+  counselling: [5.40, 7.85, 1.571]
+  lift: [-10.80, -4.80, 1.571]
+  nw_garden: [-6.40, 17.50, 1.571]
+  sw_garden: [-5.85, -18.40, -1.571]
+  se_garden: [6.20, -18.60, 0.0]
+campus:
+  lift: [-10.8, -4.6, 1.571]
+  room1003: [5.85, 0.8, 0.0]
+  room1004: [-5.85, 12.6, 3.142]
+  consult: [1.55, 7.85, 1.571]

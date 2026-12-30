@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- AutoWheel | Generated from autowheel_ws/frontend/build.py -->
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>AutoWheel · 校園導航</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232955ef'/%3E%3Cpath fill='white' d='m6 22 10-17 10 17-10-4z'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#2959ed" stroke-width="5" stroke-linecap="round"><path d="M27 5.8a16 16 0 1 0 8.5 10.4"/></g><path d="M10 24 31.8 7l-6.2 25-5-10Z" fill="#2959ed"/></svg>AutoWheel</div>
+  <span id="profile">導航控制台</span>
+  <span id="link" role="status">連線中</span>
+  <button id="scenario" data-icon="adjust" aria-expanded="false" aria-controls="scenes" hidden><span>模擬情境</span></button>
+  <button id="stop" data-icon="stop" disabled>軟急停</button>
+</header>
+<main>
+  <section class="workspace" aria-label="導航地圖">
+    <div class="floor"><b id="floorNo">10F</b><div><strong id="building">HKU SPACE</strong><small id="floorName">校園平面圖</small></div></div>
+    <div class="maptools">
+      <button id="layers" data-icon="layers" class="square" aria-label="地圖圖層" title="地圖圖層" aria-expanded="false"></button>
+      <div class="north"><span>N</span><svg viewBox="0 0 22 22"><path fill="#35496a" d="M11 1 19 21 11 17Z"/><path fill="#97a8c2" d="M11 1 3 21 11 17Z"/></svg></div>
+    </div>
+    <div id="canvas">
+      <svg id="map" role="img" aria-label="十樓校園、輪椅位置與導航路線" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="#f2f5fb"/><path d="M0 0V8" stroke="#dce4f0" stroke-width="2"/>
+          </pattern>
+          <linearGradient id="chosen" x2="0.75" y2="1"><stop stop-color="#4878ff"/><stop offset="1" stop-color="#2351df"/></linearGradient>
+        </defs>
+        <g id="view">
+          <g id="base"></g>
+          <g id="labels" text-anchor="middle"></g>
+          <path id="cloud" fill="none" stroke="#ec8a26" stroke-width="2.5" stroke-linecap="round"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path id="routeBase" stroke="white" stroke-width="9"/>
+            <path id="route" stroke="#2758ee" stroke-width="5"/>
+          </g>
+          <g id="pins"></g>
+          <g id="car" visibility="hidden">
+            <circle r="29" fill="#059b89" opacity=".15"/>
+            <circle r="18" fill="#009c89" stroke="white" stroke-width="3"/>
+            <path d="M11 0 -8 -8 -4 0 -8 8Z" fill="white"/>
+          </g>
+        </g>
+      </svg>
+      <div id="blank" hidden></div>
+    </div>
+    <div class="legend"><span>輪椅位置</span><span id="routeKey">預覽路線</span><span>目的地</span></div>
+    <div id="scale"></div>
+    <div class="zoom">
+      <button id="fit" class="square" data-icon="fit" aria-label="顯示全層" title="顯示全層"></button>
+      <div><button id="plus" class="square" data-icon="plus" aria-label="放大"></button><button id="minus" class="square" data-icon="minus" aria-label="縮小"></button></div>
+    </div>
+    <section id="health" aria-label="輪椅即時狀態">
+      <div class="condition"><span id="signal" data-icon="shield"></span><div><strong id="status" role="status">連線中</strong><small id="reason">等待資料</small></div></div>
+      <button id="reset" hidden>解除鎖定</button>
+      <div class="stat"><small>目前速度</small><b id="speed">—</b> m/s</div>
+      <div class="stat extra"><small id="metricLabel">左右測距</small><b id="metric">—</b> <span id="unit">m</span></div>
+      <button id="details" class="square" data-icon="pulse" aria-label="即時數據" aria-expanded="false" title="即時數據"></button>
+    </section>
+    <section id="telemetry" class="pop" hidden><h3>即時數據</h3><dl></dl><div id="led"></div><div id="advanced" hidden><button id="openDoor">開升降機門</button><button id="closeDoor">關門</button><a href="/classic">進階控制台 ↗</a></div></section>
+    <section id="mapMenu" class="pop" hidden><h3>地圖圖層</h3>
+      <label><input id="showLabels" type="checkbox" checked>地點名稱</label>
+      <label><input id="showRoute" type="checkbox" checked>導航路線</label>
+      <label id="laserLayer" hidden><input id="showLaser" type="checkbox">雷達點雲</label>
+    </section>
+  </section>
+  <aside>
+    <nav aria-label="控制模式">
+      <button id="auto" data-icon="route" aria-pressed="true">站點導航</button>
+      <button id="manual" data-icon="stick" aria-pressed="false">手動控制</button>
+    </nav>
+    <section id="dispatch">
+      <div class="heading"><h1>選擇目的地</h1><button id="find" data-icon="search" aria-label="搜尋目的地"></button></div>
+      <input id="search" aria-label="搜尋站點" placeholder="輸入房號或地點" type="search" autocomplete="off" hidden>
+      <div id="destinations"></div>
+      <footer>
+        <div id="trip"><span id="tripName">尚未選擇</span><span id="distance"></span></div>
+        <button class="primary" id="start" data-icon="go" disabled>開始導航</button>
+        <button id="relocalize" hidden>重新定位</button>
+      </footer>
+    </section>
+    <section id="journey" hidden>
+      <div data-icon="route" class="journeyIcon"></div>
+      <small id="phase"></small><h1 id="goal"></h1>
+      <progress id="progress" aria-label="路線進度" hidden></progress>
+      <div id="remaining"></div>
+      <button class="primary" id="cancel" data-icon="cancel">取消導航</button>
+    </section>
+    <section id="joystick" hidden>
+      <h1>手動控制</h1><p>按住搖桿移動，放開即停</p>
+      <div id="stick" aria-label="按住並拖動方向搖桿" role="group">
+        <span>前</span><span>右</span><span>後</span><span>左</span><div id="knob" data-icon="move"></div>
+      </div>
+      <p id="manualHint"></p>
+    </section>
+  </aside>
+</main>
+<section id="scenes" class="pop" hidden><h3>模擬情境</h3><div></div></section>
+<dialog id="login"><form><h2>連接 AutoWheel</h2><label>輸入 Pi 終端顯示的連線密鑰<input type="password" required autocomplete="off"></label><button class="primary">連接</button></form></dialog>
+<script>
+'use strict';
+const campus=/*MAP*/;
+/*APP*/
+</script>
+</body></html>

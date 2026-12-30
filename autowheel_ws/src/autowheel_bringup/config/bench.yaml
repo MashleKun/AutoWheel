@@ -1,0 +1,12 @@
+# EXAMPLE estimates relative to rear axle projection, not a survey.
+# [x forward m, y left m, z up m, pitch down deg, yaw left deg]
+measured: false
+track_m: 0.56
+baseline_m: [0.56, 0.56]
+threshold_m: 0.12
+footprint: [[0.72,0.36],[0.72,-0.36],[-0.35,-0.36],[-0.35,0.36]]
+frames:
+  lidar_link: [0.592, -0.24, 0.309, 0, 0]
+  camera_link: [0.54, -0.28, 0.72, 15, 0]
+  tof_left_link: [0.55, 0.24, 0.28, 30, 0]
+  tof_right_link: [0.55, -0.24, 0.28, 30, 0]

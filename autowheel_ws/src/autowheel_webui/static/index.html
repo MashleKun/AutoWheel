@@ -1,0 +1,781 @@
+<!doctype html>
+<!-- AutoWheel | Generated from autowheel_ws/frontend/build.py -->
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>AutoWheel · 校園導航</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232955ef'/%3E%3Cpath fill='white' d='m6 22 10-17 10 17-10-4z'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light;--ink:#192b45;--blue:#2857e8;--muted:#657792;--edge:#dfe6f0;--green:#008775;--red:#d83243;--head:76px;--shadow:0 4px 15px #263e6810,0 1px 3px #263e680b;font-family:Inter,"Segoe UI","PingFang HK","Microsoft JhengHei UI","Microsoft JhengHei","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd{margin:0}
+[hidden]{display:none!important}
+body{height:100vh;height:100dvh;overflow:hidden;background:white;-webkit-font-smoothing:antialiased}
+button,a,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;background:white;border:0;min-height:42px;border-radius:11px;padding:0 15px;font-size:15px;font-weight:600;white-space:nowrap;transition:background .15s,box-shadow .15s,transform .15s}
+button:hover:not(:disabled){background:#edf3ff;color:var(--blue)}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.46;cursor:default}
+button svg,.brand svg{flex:none}
+:focus-visible{outline:3px solid #6097ff;outline-offset:2px}
+button.square{width:44px;height:44px;padding:0}
+small{font-size:13px;color:var(--muted);font-weight:500;display:block}
+header{height:var(--head);display:flex;align-items:center;gap:18px;padding:0 30px;border-bottom:1px solid var(--edge);background:white;position:relative;z-index:4}
+.brand{display:flex;align-items:center;gap:8px;font:750 25px/1 "Segoe UI",Arial,sans-serif;letter-spacing:-1.25px;color:#13213b}
+.brand svg{width:39px}
+#profile{color:var(--muted);font-size:14px;font-weight:600;padding-left:19px;line-height:22px;border-left:1px solid var(--edge)}
+#link{margin-left:auto;display:flex;gap:9px;align-items:center;color:var(--muted);font-size:14px;font-weight:600}
+#link:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #e8ecf2}
+#link.ok{color:var(--green)}#link.ok:before{box-shadow:0 0 0 4px #e1f7ef}
+#scenario{border:1px solid var(--edge);margin-left:7px}
+#stop{background:var(--red);color:white;min-height:44px;padding:0 21px;font-size:16px;letter-spacing:.3px}
+#stop:hover:not(:disabled){background:#bc2134;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(365px,27vw,424px);height:calc(100% - var(--head))}
+.workspace{position:relative;isolation:isolate;min-width:0;min-height:0;background:#f4f7fc radial-gradient(#d6dfec 0.8px,transparent 1px) 0 0/20px 20px;overflow:hidden}
+.floor,.maptools,.zoom,.legend,#scale,#health{position:absolute;z-index:1}
+.floor,.maptools{top:clamp(17px,3.4vh,36px);display:flex;align-items:center;gap:13px}
+.floor{left:3.6%;pointer-events:none}
+.floor b{width:52px;height:52px;background:#fff;border:1px solid var(--edge);box-shadow:var(--shadow);border-radius:15px;display:grid;place-items:center;font-size:21px;color:var(--blue);letter-spacing:-.5px}
+.floor strong{font-size:18px;letter-spacing:.2px}
+.floor small{margin-top:2px}
+.maptools{right:3.6%}
+.maptools button,.zoom>*,.pop{box-shadow:var(--shadow);border:1px solid var(--edge);background:white}
+.north{display:flex;flex-direction:row-reverse;align-items:center;gap:3px;font:700 13px Arial;color:#405371}
+.north svg{width:22px;transform:rotate(90deg)}
+.north.up{flex-direction:column}.north.up svg{transform:none}
+#canvas{position:absolute;inset:clamp(76px,11.3vh,155px) 5.5% clamp(154px,20vh,225px) 4%}
+#map{width:100%;height:100%;overflow:visible;touch-action:none;user-select:none;cursor:grab;display:block}
+#map:active{cursor:grabbing}
+#blank{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.paper{filter:drop-shadow(0 4px 0 #c7d4e8) drop-shadow(0 12px 9px #24436a1a)}
+.zone,.place,.station{cursor:pointer}
+.zone:hover{fill:#d1e0fb}
+.zone.chosen{fill:url(#chosen);stroke:#214ede}
+.zone.chosen.garden{fill:#c9dcff}
+.short{font-size:26px;font-weight:700}
+.garden .short{font-size:23px}
+.legend #routeKey.solid:before{border-top-style:solid}
+#progress{width:85%;height:7px;accent-color:var(--blue);border:0;border-radius:6px;background:#e7eef9}
+#progress::-webkit-progress-bar{border-radius:6px;background:#e7eef9}
+#progress::-webkit-progress-value{border-radius:6px;background:var(--blue);transition:width .25s}
+.place{fill:#405a83;color:#5273ad;font-weight:650;font-size:15px;letter-spacing:.25px}
+.place.garden{fill:#37785a;color:#37855f;font-size:14px}
+.place.chosen:not(.garden):not([data-place=lift]){color:white;fill:white}
+.place.chosen[data-place=lift],.place.chosen.garden{fill:#1d4ed8;color:#1d4ed8}
+.number{font:700 22px "Segoe UI",sans-serif;letter-spacing:.2px}
+.mapNote{fill:#8494ac;font-size:14px;font-weight:500;pointer-events:none}.mapNote.atrium{font-size:18px;fill:#8294b1;letter-spacing:4px}.mapNote.stairs{fill:#b27937}
+#route,#routeBase,#cloud,#car{pointer-events:none}
+#car{filter:drop-shadow(0 2px 2px #098d7344)}
+.legend{left:3.6%;bottom:129px;display:flex;gap:21px;color:#596d89;font-size:13px;font-weight:550;pointer-events:none}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span:before{content:"";width:10px;height:10px;border-radius:50%;background:#009c89;border:2px solid white;box-shadow:0 0 0 1px #98d9cf}
+.legend span:nth-child(2):before{border-radius:0;width:21px;height:0;border:0;border-top:3px dashed var(--blue);background:none;box-shadow:none}
+.legend span:nth-child(3):before{background:white;border:3px solid var(--blue);width:7px;height:7px;box-shadow:none}
+#scale{right:calc(3.6% + 72px);bottom:129px;text-align:center;border-bottom:2px solid #8d9eb5;color:#687993;font:600 12px/1.8 "Segoe UI",sans-serif}
+#scale:before,#scale:after{content:"";width:2px;height:6px;position:absolute;bottom:0;left:0;background:#8d9eb5}
+#scale:after{left:auto;right:0}
+.zoom{bottom:122px;right:3.6%;display:grid;gap:9px}
+.zoom>div{border-radius:12px;overflow:hidden}
+.zoom>div button{border-radius:0;width:42px}
+#minus{border-top:1px solid var(--edge)}
+#health{inset:auto 3.6% 24px;display:flex;align-items:center;gap:clamp(14px,2vw,42px);border:1px solid var(--edge);box-shadow:var(--shadow);border-radius:19px;background:white;min-height:80px;padding:14px 20px}
+.condition{display:flex;align-items:center;gap:13px;flex:auto;min-width:0}
+.condition>div{min-width:0}
+.condition strong{font-size:17px}
+.condition small{margin-top:3px;overflow-wrap:anywhere}
+#signal,.journeyIcon{border-radius:50%;width:44px;height:44px;display:grid;place-items:center;background:#e2f8f1;color:#058c73;flex:none}
+#signal svg{width:24px;height:24px}
+body[data-state=slow] #signal{color:#c27b08;background:#fff4dc}
+body[data-state=stop] #signal{color:var(--red);background:#fff0f1}
+body[data-state=stop] .condition strong{color:#c3293b}
+body[data-state=offline] #signal{color:#657792;background:#f0f3f9}
+#reset{background:#fff0f1;color:#c3293b;border:1px solid #ffc8cd}
+.stat{border-left:1px solid var(--edge);font-size:13px;color:var(--muted);padding-left:clamp(14px,2vw,42px);white-space:nowrap}
+.stat b{font:650 19px/1.4 "Segoe UI",sans-serif;color:var(--ink);margin-right:2px}
+.stat small{margin-bottom:1px}
+#details{background:#f1f5fb;color:#4d6283}
+aside{min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--edge);padding:26px clamp(20px,1.9vw,32px) 0;z-index:2;background:white}
+nav{display:flex;background:#f0f3f9;padding:4px;gap:4px;border-radius:14px;margin-bottom:clamp(15px,2.7vh,34px)}
+nav button{background:transparent;flex:1 1 0%;color:#65758e}
+nav button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 5px #344d7320}
+#dispatch{display:flex;flex-direction:column;min-height:0;flex:auto}
+.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:22px;letter-spacing:-.45px}
+#find{min-height:36px;width:36px;color:#6a7d97;padding:0}
+input{accent-color:var(--blue)}
+#search,dialog input{border:1px solid #cbd7ec;width:100%;border-radius:10px;padding:10px 12px;margin-bottom:9px;min-height:42px}
+#destinations{overflow:auto;min-height:0;flex:1;padding:2px 4px 6px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:#dfe6f0 transparent;overscroll-behavior:contain}
+.dest{width:100%;justify-content:flex-start;padding:6px 11px;min-height:clamp(49px,6.8vh,68px);gap:13px;border:1.5px solid transparent;margin-bottom:3px}
+.dest .badge{width:37px;height:37px;border-radius:11px;background:#f0f4f9;color:#556f92;display:grid;place-items:center;flex:none}
+.dest .caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.caption b{font:650 16px "Segoe UI",sans-serif;letter-spacing:.15px}
+.dest[data-room] .caption span{font-size:14px;color:#647590;font-weight:500}
+.dest .radio{border:1.5px solid #cbd5e3;width:18px;height:18px;display:grid;place-items:center;flex:none;border-radius:50%;margin-left:auto}
+.radio svg{display:none;stroke-width:3}
+.dest[aria-pressed=true]{background:#eef4ff;color:#204cd4;border-color:#4d79fa}
+.dest[aria-pressed=true] .caption span{color:inherit;font-weight:600}
+.dest[aria-pressed=true] .badge,.dest[aria-pressed=true] .radio{background:var(--blue);border-color:var(--blue);color:white}
+.dest[aria-pressed=true] .radio svg{display:block}
+.dest.garden .badge{color:#237a5b;background:#dcf6ea}
+.divider{height:1px;margin:12px 10px;background:#ebeff6}
+footer{border-top:1px solid #e6ecf4;background:white;padding:17px 0 24px}
+#trip{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:8px;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+#distance{font-weight:550;color:#526887;font-size:14px;white-space:nowrap}
+.primary{background:var(--blue);color:white;border-radius:13px;min-height:54px;width:100%;font-size:17px;box-shadow:0 4px 9px #2d58eb20}
+.primary:hover:not(:disabled){background:#1646d7;color:white}
+#relocalize{margin:6px auto 0;color:var(--blue)}
+#journey,#joystick{display:flex;align-items:center;justify-content:center;text-align:center;gap:18px;flex:1;min-height:0;overflow:auto;padding:14px 0 26px;flex-direction:column}
+.journeyIcon{color:var(--blue);background:#eef4ff;width:76px;height:76px}
+.journeyIcon svg{width:40px;height:40px}
+#goal{font-size:23px}
+#phase,#joystick p,#remaining{font-size:15px;color:var(--muted)}
+#cancel{margin-top:18px;background:#eaf0ff;color:var(--blue);box-shadow:none}
+#stick{position:relative;touch-action:none;user-select:none;width:min(260px,37vh,94%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none;color:#536b90;background:radial-gradient(circle,#fff 40%,#e4eaf7 41%,#f5f8fd 42%,#edf2fb 69%);border:1px solid #d8e3f6}
+#stick span{position:absolute;font-size:14px}#stick span:nth-child(1){top:6%}#stick span:nth-child(2){right:6%}#stick span:nth-child(3){bottom:6%}#stick span:nth-child(4){left:6%}
+#knob{width:32%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:white;background:var(--blue);box-shadow:0 5px 18px #3058c752}
+#knob svg{width:40%;height:40%}#stick[aria-disabled=true]{opacity:.52}
+.pop,dialog{border-radius:18px;background:white;padding:19px;position:absolute;z-index:6;box-shadow:0 12px 42px #16366822;border:1px solid var(--edge);color:var(--ink);max-height:calc(100% - 86px);overflow:auto}
+h3{font-size:16px;margin-bottom:12px}
+#scenes{top:calc(var(--head) - 6px);right:126px;min-width:215px}
+#scenes button{font-size:14px;width:100%;justify-content:flex-start}
+#mapMenu{top:85px;right:3.6%;width:180px}
+#mapMenu label{display:flex;gap:9px;align-items:center;min-height:35px;font-size:14px;cursor:pointer}
+#telemetry{bottom:111px;right:3.6%;width:min(340px,94%)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:14px}
+dt{color:var(--muted)}dd{text-align:right;overflow-wrap:anywhere}
+#led{display:flex;gap:3px;margin-top:13px}#led i{height:8px;flex:1;border-radius:2px}
+#advanced{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#advanced button{background:#edf3ff;font-size:14px}a{color:var(--blue);font-size:14px}
+button[aria-expanded=true]{color:var(--blue)}
+dialog{padding:32px}dialog::backdrop{background:#13234166;backdrop-filter:blur(7px)}
+dialog input{display:block;margin:12px 0 18px}dialog h2{margin-bottom:18px}
+@media(max-width:1130px){.stat.extra{display:none}#health{gap:16px}.dest{min-height:51px}}
+@media(min-width:861px) and (max-height:760px){
+ :root{--head:63px}aside{padding-top:16px}nav{margin-bottom:10px}.heading{margin-bottom:6px}.dest{min-height:46px;margin-bottom:1px;padding-block:4px}footer{padding:12px 0 15px}#trip{margin-bottom:10px}
+ .floor,.maptools{top:16px}#canvas{top:67px;bottom:127px}#health{bottom:15px;min-height:65px;padding-block:10px}.legend,#scale{bottom:98px}.zoom{bottom:96px}
+}
+@media(max-width:860px){
+ :root{--head:61px}header{padding:0 15px;gap:11px}.brand{font-size:20px;gap:4px}.brand svg{width:30px}
+ #profile{font-size:12px;padding-left:10px}#link{font-size:12px}
+ #stop{padding:0 13px;font-size:14px;min-height:38px;gap:5px}
+ #scenario{min-height:38px;margin:0;padding:0 9px}
+ main{grid-template-columns:1fr;grid-template-rows:49% 51%}
+ #canvas{inset:43px 8% 71px 4%}
+ .floor,.maptools{top:10px;gap:7px}.floor{left:14px}.floor b{height:33px;width:38px;font-size:15px;border-radius:10px}.floor strong{font-size:14px}
+ .floor small{display:none}.maptools{right:14px;flex-direction:row-reverse}
+ .north{font-size:10px}.north svg{width:15px}
+ .legend,#scale{display:none}.zoom{bottom:76px;right:10px;gap:5px}
+ .zoom button.square,button.square{min-height:32px;height:32px;width:32px;border-radius:9px}
+ .zoom button.square svg,.maptools svg{width:16px}
+ .zoom>div{border-radius:9px}
+ #health{inset:auto 10px 9px;padding:8px 12px;gap:12px;min-height:52px;border-radius:14px}
+ .condition{gap:7px}.condition strong{font-size:14px}.condition small,.stat small{font-size:11px;margin-top:0}
+ .stat{padding-left:12px;font-size:11px}.stat b{font-size:14px}
+ #signal{width:33px;height:33px}#signal svg{width:19px}
+ #reset{min-height:33px;padding:0 10px;font-size:12px}
+ #scenes{right:13px}#mapMenu{top:48px}#telemetry{bottom:66px;max-height:calc(100% - 72px)}
+ aside{padding:13px 16px 0;border-top:1px solid var(--edge);border-left:none}
+ nav{margin-bottom:8px;border-radius:12px;padding:3px}nav button{min-height:35px;font-size:14px;border-radius:10px}
+ h1{font-size:17px}.heading{margin-bottom:5px}#find{min-height:29px}
+ .dest{margin-bottom:2px;padding-block:3px;min-height:46px}.dest .badge{width:33px;height:33px}.divider{margin-block:8px}
+ footer{padding:10px 0 max(env(safe-area-inset-bottom),12px)}
+ #trip{margin-bottom:9px;font-size:14px}#distance{font-size:13px}.primary{min-height:45px;font-size:16px}
+ #journey,#joystick{gap:10px;padding:5px 0 10px}#stick{width:min(225px,26vh)}#joystick p{font-size:13px}
+ #search{min-height:34px;padding:6px 10px;font-size:16px}
+}
+@media(max-width:620px){
+ .mapNote.minor{display:none}.mapNote.atrium{font-size:24px}.mapNote.stairs{font-size:21px}
+ #scenario span{display:none}#profile{position:absolute;top:calc(var(--head) + 14px);left:156px;border:none;font-size:11px;padding:1px 6px;line-height:21px;color:#3158be;background:#e5edff;border-radius:7px}
+ #link{font-size:11px;gap:6px}#link:before{height:6px;width:6px;box-shadow:none!important}
+ header{gap:10px;padding:0 12px}.brand{letter-spacing:-.85px}
+ #scenario{padding:0 7px}#health{gap:8px}#stop{padding:0 10px}
+ #reset:not([hidden])~.stat{display:none}
+ #canvas{inset:43px 11.5% 63px 1%}
+}
+@media(max-width:375px){.brand{font-size:17px}header{gap:7px}#stop svg{display:none}#profile{max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-height:650px) and (max-width:860px){
+ body{overflow:auto}main{min-height:610px}header{position:sticky;top:0}#profile{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#2959ed" stroke-width="5" stroke-linecap="round"><path d="M27 5.8a16 16 0 1 0 8.5 10.4"/></g><path d="M10 24 31.8 7l-6.2 25-5-10Z" fill="#2959ed"/></svg>AutoWheel</div>
+  <span id="profile">導航控制台</span>
+  <span id="link" role="status">連線中</span>
+  <button id="scenario" data-icon="adjust" aria-expanded="false" aria-controls="scenes" hidden><span>模擬情境</span></button>
+  <button id="stop" data-icon="stop" disabled>軟急停</button>
+</header>
+<main>
+  <section class="workspace" aria-label="導航地圖">
+    <div class="floor"><b id="floorNo">10F</b><div><strong id="building">HKU SPACE</strong><small id="floorName">校園平面圖</small></div></div>
+    <div class="maptools">
+      <button id="layers" data-icon="layers" class="square" aria-label="地圖圖層" title="地圖圖層" aria-expanded="false"></button>
+      <div class="north"><span>N</span><svg viewBox="0 0 22 22"><path fill="#35496a" d="M11 1 19 21 11 17Z"/><path fill="#97a8c2" d="M11 1 3 21 11 17Z"/></svg></div>
+    </div>
+    <div id="canvas">
+      <svg id="map" role="img" aria-label="十樓校園、輪椅位置與導航路線" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="#f2f5fb"/><path d="M0 0V8" stroke="#dce4f0" stroke-width="2"/>
+          </pattern>
+          <linearGradient id="chosen" x2="0.75" y2="1"><stop stop-color="#4878ff"/><stop offset="1" stop-color="#2351df"/></linearGradient>
+        </defs>
+        <g id="view">
+          <g id="base"></g>
+          <g id="labels" text-anchor="middle"></g>
+          <path id="cloud" fill="none" stroke="#ec8a26" stroke-width="2.5" stroke-linecap="round"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path id="routeBase" stroke="white" stroke-width="9"/>
+            <path id="route" stroke="#2758ee" stroke-width="5"/>
+          </g>
+          <g id="pins"></g>
+          <g id="car" visibility="hidden">
+            <circle r="29" fill="#059b89" opacity=".15"/>
+            <circle r="18" fill="#009c89" stroke="white" stroke-width="3"/>
+            <path d="M11 0 -8 -8 -4 0 -8 8Z" fill="white"/>
+          </g>
+        </g>
+      </svg>
+      <div id="blank" hidden></div>
+    </div>
+    <div class="legend"><span>輪椅位置</span><span id="routeKey">預覽路線</span><span>目的地</span></div>
+    <div id="scale"></div>
+    <div class="zoom">
+      <button id="fit" class="square" data-icon="fit" aria-label="顯示全層" title="顯示全層"></button>
+      <div><button id="plus" class="square" data-icon="plus" aria-label="放大"></button><button id="minus" class="square" data-icon="minus" aria-label="縮小"></button></div>
+    </div>
+    <section id="health" aria-label="輪椅即時狀態">
+      <div class="condition"><span id="signal" data-icon="shield"></span><div><strong id="status" role="status">連線中</strong><small id="reason">等待資料</small></div></div>
+      <button id="reset" hidden>解除鎖定</button>
+      <div class="stat"><small>目前速度</small><b id="speed">—</b> m/s</div>
+      <div class="stat extra"><small id="metricLabel">左右測距</small><b id="metric">—</b> <span id="unit">m</span></div>
+      <button id="details" class="square" data-icon="pulse" aria-label="即時數據" aria-expanded="false" title="即時數據"></button>
+    </section>
+    <section id="telemetry" class="pop" hidden><h3>即時數據</h3><dl></dl><div id="led"></div><div id="advanced" hidden><button id="openDoor">開升降機門</button><button id="closeDoor">關門</button><a href="/classic">進階控制台 ↗</a></div></section>
+    <section id="mapMenu" class="pop" hidden><h3>地圖圖層</h3>
+      <label><input id="showLabels" type="checkbox" checked>地點名稱</label>
+      <label><input id="showRoute" type="checkbox" checked>導航路線</label>
+      <label id="laserLayer" hidden><input id="showLaser" type="checkbox">雷達點雲</label>
+    </section>
+  </section>
+  <aside>
+    <nav aria-label="控制模式">
+      <button id="auto" data-icon="route" aria-pressed="true">站點導航</button>
+      <button id="manual" data-icon="stick" aria-pressed="false">手動控制</button>
+    </nav>
+    <section id="dispatch">
+      <div class="heading"><h1>選擇目的地</h1><button id="find" data-icon="search" aria-label="搜尋目的地"></button></div>
+      <input id="search" aria-label="搜尋站點" placeholder="輸入房號或地點" type="search" autocomplete="off" hidden>
+      <div id="destinations"></div>
+      <footer>
+        <div id="trip"><span id="tripName">尚未選擇</span><span id="distance"></span></div>
+        <button class="primary" id="start" data-icon="go" disabled>開始導航</button>
+        <button id="relocalize" hidden>重新定位</button>
+      </footer>
+    </section>
+    <section id="journey" hidden>
+      <div data-icon="route" class="journeyIcon"></div>
+      <small id="phase"></small><h1 id="goal"></h1>
+      <progress id="progress" aria-label="路線進度" hidden></progress>
+      <div id="remaining"></div>
+      <button class="primary" id="cancel" data-icon="cancel">取消導航</button>
+    </section>
+    <section id="joystick" hidden>
+      <h1>手動控制</h1><p>按住搖桿移動，放開即停</p>
+      <div id="stick" aria-label="按住並拖動方向搖桿" role="group">
+        <span>前</span><span>右</span><span>後</span><span>左</span><div id="knob" data-icon="move"></div>
+      </div>
+      <p id="manualHint"></p>
+    </section>
+  </aside>
+</main>
+<section id="scenes" class="pop" hidden><h3>模擬情境</h3><div></div></section>
+<dialog id="login"><form><h2>連接 AutoWheel</h2><label>輸入 Pi 終端顯示的連線密鑰<input type="password" required autocomplete="off"></label><button class="primary">連接</button></form></dialog>
+<script>
+'use strict';
+const campus={"stations":{"room1001":[-5.85,-14.2,3.142],"room1002":[5.85,-9.8,0.0],"room1003":[5.85,0.8,0.0],"room1004":[-5.85,12.6,3.142],"consult":[1.55,7.85,1.571],"counselling":[5.4,7.85,1.571],"lift":[-10.8,-4.8,1.571],"nw_garden":[-6.4,17.5,1.571],"sw_garden":[-5.85,-18.4,-1.571],"se_garden":[6.2,-18.6,0.0]},"zones":{"east_main_corridor":[4.72,7.0,-11.4,9.0],"se_offset_long_gallery":[2.64,4.7,-16.6,-9.2],"west_corridor_and_sw_gallery":[-7.0,-4.74,-16.6,15.2],"north_corridor_and_ne_stub":[-4.72,10.5,6.72,9.0],"south_corridor":[-4.72,4.72,-9.2,-6.72],"west_lift_lobby":[-14.2,-7.0,-6.0,-3.4],"lift2_cabin":[-11.8,-9.8,-3.4,-1.4],"nw_outdoor_garden":[-11.25,-3.55,15.2,21.25],"se_outdoor_garden":[2.65,11.25,-22.05,-16.6],"sw_outdoor_garden":[-11.25,-2.75,-22.05,-16.6]},"walls":{"atrium_railing_east":[4.6,4.72,-6.6,6.6],"atrium_railing_west":[-4.72,-4.6,-6.6,6.6],"atrium_railing_south":[-4.6,4.6,-6.72,-6.6],"atrium_railing_north_w":[-4.6,-3.95,6.6,6.72],"atrium_railing_north_e":[-2.5,4.6,6.6,6.72],"south_parapet_west_of_st":[-4.6,-0.83,-9.2,-9.06],"south_parapet_above_f2":[0.95,2.5,-9.2,-9.06],"se_gallery_inner_parapet":[2.5,2.64,-16.6,-9.2],"sw_gallery_inner_parapet":[-4.74,-4.6,-16.6,-9.2],"se_jog_utility_core":[4.7,7.2,-16.6,-11.4],"se_jog_white_pillar":[4.15,5.35,-8.55,-7.8],"se_jog_twin_armchairs":[4.15,5.35,-9.16,-8.57],"north_protruding_pillar":[2.85,4.15,8.35,9.02],"north_sdcs_right_chase":[6.55,7.0,8.72,9.02],"wall_east_outer":[7.0,7.25,-11.4,6.6],"wall_ne_stub_south":[7.0,10.5,6.4,6.6],"wall_ne_stub_north":[7.0,10.5,9.0,9.2],"wall_ne_stub_east_glass":[10.5,10.65,6.6,9.0],"wall_north_outer":[-4.6,7.0,9.0,9.2],"wall_nw_ext_east":[-4.6,-4.4,9.0,15.2],"wall_nw_ext_west":[-7.25,-7.0,9.0,15.2],"wall_west_north_of_lifts":[-7.25,-7.0,-3.4,9.0],"wall_west_south_of_lifts":[-7.25,-7.0,-16.6,-6.0],"wall_lift_lobby_north_e":[-10.2,-7.0,-3.4,-3.2],"wall_lift_lobby_north_w":[-14.2,-11.4,-3.4,-3.2],"wall_lift_lobby_south":[-14.2,-7.0,-6.2,-6.0],"wall_lift_lobby_west":[-14.32,-14.2,-6.0,-3.4],"lift2_cabin_wall_back":[-11.8,-9.8,-1.4,-1.28],"lift2_cabin_wall_left":[-11.92,-11.8,-3.32,-1.28],"lift2_cabin_wall_right":[-9.8,-9.68,-3.32,-1.28],"prop_sw_red_lockers":[-6.98,-6.56,-12.4,-7.8],"prop_ne_navy_lockers":[7.5,10.0,6.62,7.04],"prop_drinking_fountain":[-6.98,-6.56,4.85,5.65],"prop_room1002_bench":[6.48,6.95,-8.45,-7.05],"nw_garden_planter":[-10.5,-8.3,18.8,20.6],"se_garden_planter":[9.0,11.2,-22.05,-20.55],"sw_garden_planter":[-10.5,-7.8,-21.45,-18.8],"nw_garden_parapet_north":[-11.4,-3.4,21.28,21.52],"nw_garden_parapet_west":[-11.52,-11.28,15.2,21.4],"nw_garden_parapet_east":[-2.42,-2.18,15.2,17.4],"se_garden_parapet_south":[2.5,11.4,-22.32,-22.08],"se_garden_parapet_east":[11.28,11.52,-22.2,-16.5],"se_garden_parapet_west":[2.38,2.62,-22.2,-16.6],"sw_garden_parapet_south":[-11.4,-2.6,-22.32,-22.08],"sw_garden_parapet_west":[-11.52,-11.28,-22.2,-16.5],"sw_garden_parapet_east":[-2.72,-2.48,-22.2,-16.6]}};
+const $ = id => document.getElementById(id);
+const show = (id,on) => { $(id).hidden = !on; };
+const put = (id,value) => { if ($(id).textContent !== value) $(id).textContent = value; };
+const glyphs = {
+  adjust:'M4 6h8m4 0h4M4 12h3m4 0h9M4 18h9m4 0h3 M16 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  stop:'M8 2h8l6 6v8l-6 6H8l-6-6V8Z M9 9h6v6H9Z',
+  route:'M6 15a3 3 0 1 1 0 6 3 3 0 1 1 0-6 M18 3a3 3 0 1 1 0 6 3 3 0 1 1 0-6 M9 18h9a3 3 0 1 0 0-6H6a3 3 0 1 1 0-6h9',
+  stick:'M7 6h10c2 0 3 2 3.5 4l1.4 7a2.4 2.4 0 0 1-4 2l-3-3h-6l-3 3A2.4 2.4 0 0 1 2 17l1.5-7Q4 6 7 6Z M6 11h4M8 9v4m7-1h.1M17 10h.1',
+  layers:'M2 8l10-5 10 5-10 5Z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+  fit:'M4 9V5a1 1 0 0 1 1-1h4M15 4h4q1 0 1 1v4M20 15v4q0 1-1 1h-4M9 20H5q-1 0-1-1v-4 M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  shield:'M12 2 3.5 5.5v5c0 6 4 9.5 8.5 11.5 4.5-2 8.5-5.5 8.5-11.5v-5Z M8.5 11.5l2.5 2.5L16 9',
+  warn:'M12 3a2 2 0 0 1 1.8 1l8 14c.8 1.4 0 3-1.8 3H4c-1.8 0-2.6-1.6-1.8-3l8-14A2 2 0 0 1 12 3ZM12 9v4m0 4h.05',
+  pulse:'M2 12h5l3-9 4 18 3-9h5',search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0 M16 16l5 5',
+  go:'M21 3 13 21l-2-8-8-2Z',cancel:'M6 6l12 12M18 6 6 18',check:'m5 12 5 5 9-10',
+  move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',
+  music:'M9 17V5l11-2v12M9 9l11-2M9 17c0-3-6-2-6 1s6 3 6-1ZM20 15c0-3-6-2-6 1s6 3 6-1Z',
+  grid:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+  med:'M8 7V5q0-2 2-2h4q2 0 2 2v2M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2ZM9 13.5h6m-3-3v6',
+  cup:'M4 8h13v5a7 6 0 0 1-7 6q-6 0-6-6ZM17 9h1a3 3 0 0 1 0 6h-1M3 21h16M7 3v2m4-2v2m4-2v2',
+  talk:'M4 17a9 8 0 1 1 4 2L3 21ZM8 11h.1m3.9 0h.1m3.9 0h.1',
+  people:'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3q5 0 5 6',
+  lift:'M3 4h18v16H3ZM12 4v16M5 11l2.5-3 2.5 3m-2.5-3v8M14 13l2.5 3 2.5-3m-2.5 3V8',
+  leaf:'M5 17C1 5 11 7 20 3c0 10-1 20-13 16M3 21l11-11',
+  pin:'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13ZM9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  stairs:'M2 20h6v-6h6V8h6V3',arrow:'M4 12h16m-6-6 6 6-6 6'
+};
+function icon(name,size=20) {
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[name]+'"/></svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+const places = {
+  room1001:['1001','表演藝術室','music','room_1001'],
+  room1002:['1002','多用途室','grid','room_1002'],
+  room1003:['1003','臨床技能實驗室','med','room_1003'],
+  room1004:['1004','學生休息室','cup','room_1004'],
+  consult:['','諮詢室','talk','consultation_room'],
+  counselling:['','學生輔導室','people','counselling_room'],
+  lift:['','升降機大堂','lift','lift_lobby'],
+  nw_garden:['','西北花園','leaf','nw_garden'],
+  sw_garden:['','西南花園','leaf','sw_garden'],
+  se_garden:['','東南花園','leaf','se_garden']
+};
+const label = id => places[id] ? (places[id][0]+' '+places[id][1]).trim() : id;
+
+// Map geometry uses the same metre frame as Webots. Keep text upright when north points right.
+const S=20, point=([x,y])=>[y*S,x*S];
+const rect=([x,x2,y,y2],fill,style='',radius=0)=>'<rect x="'+y*S+'" y="'+x*S+'" width="'+(y2-y)*S+'" height="'+(x2-x)*S+'" rx="'+radius+'" fill="'+fill+'" '+style+'/>';
+const translate=([x,y])=>'translate('+x+','+y+')';
+const group=(p,html,attrs='')=>'<g transform="'+translate(point(p))+'" '+attrs+'>'+html+'</g>';
+const rooms = {
+ room1001:[-14.2,-7,-16.6,-6.1],room1004:[-14.2,-7,9,15.2],
+ room1002:[7,11.25,-16.6,-4.8],room1003:[7,11.25,-4.8,6.55],
+ consult:[-.62,3.48,9,15.2],counselling:[3.48,7,9,15.2],
+ lift:[-14.2,-7,-6,-3.4]
+};
+const anchor={room1001:[-10.7,-11.35],room1002:[9.15,-10.7],room1003:[9.15,.85],
+ room1004:[-10.7,12.1],consult:[1.4,12.1],counselling:[5.28,12.1],
+ lift:[-10.65,2.35],nw_garden:[-8.64,17.16],se_garden:[7.85,-19.18],sw_garden:[-6.32,-20.43]};
+let zoom=1, pan=[0,0], panStart, portrait=false, vb, mapKey='',lastChoice,dragged=false;
+function arbre(x,y,r) {
+  return group([x,y],'<ellipse rx="'+(r+1)+'" ry="'+r+'" cy="3" fill="#449575" opacity=".16"/><circle r="'+r+'" fill="#91d3aa" stroke="#79bb95" stroke-width="1.4"/><circle r="'+(r*.72)+'" cx="-2" cy="-2" fill="#b3e5bc"/><path d="M0 7V-7M0 0l5-4M0 3l-5-4" fill="none" stroke="#69af8a" stroke-width="1.6" stroke-linecap="round"/>');
+}
+function placeLabel(k){
+  const [no,name,glyph]=places[k], garden=k.endsWith('garden');
+  const horizontal=!!no && (!portrait || k==='room1001');
+  let html='';
+  if($('map').getBoundingClientRect().width*zoom<620){
+    const titles={consult:'諮詢',counselling:'輔導',lift:'升降機',nw_garden:'西北',se_garden:'東南',sw_garden:'西南'};
+    html='<text y="8" class="short">'+(no||titles[k])+'</text>';
+  }else if(no) {
+    if(horizontal && k!=='room1004') html='<g transform="translate(-36 -21)">'+icon(glyph,20)+'</g><text x="12" y="-4" class="number">'+no+'</text><text y="19">'+name+'</text>';
+    else html='<text y="-1" class="number">'+no+'</text><text y="19" font-size="'+(portrait?12:14)+'">'+name+'</text>';
+  }else if(garden){
+    html='<text y="6">'+name+'</text>';
+  }else{
+    html='<g transform="translate(-12 -23)">'+icon(glyph,24)+'</g><text y="21">'+(portrait&&k==='counselling'?'輔導室':name)+'</text>';
+  }
+  return group(anchor[k],'<g transform="rotate('+(portrait?90:0)+')">'+html+'</g>',
+    'class="place '+(garden?'garden':'')+'" data-place="'+k+'"');
+}
+function drawBase(){
+  const line='stroke="#b9c8dc" stroke-width="2.6"';
+  const outline='stroke="#c2cfe0" stroke-width="2"';
+  const areas=Object.entries(campus.zones);
+  let paper='',floor='',detail='';
+  const shape=[[-14.25,-7,-16.6,15.2],[7,11.25,-16.6,6.6],[-4.6,7,9,15.2],
+   [-4.7,4.7,-6.7,6.7],[4.7,7.2,-16.6,-11.4],[-.84,.96,-12.98,-9.2],
+    ...areas.map(a=>a[1])];
+  for (const b of shape) paper+=rect(b,'#fff','stroke="#b4c4db" stroke-width="7" stroke-linejoin="round"',2);
+  for (const b of shape) floor+=rect(b,'#fff','stroke="#fff" stroke-width="1"');
+  for (const [k,b] of areas) if(k.includes('garden')){
+    const id=k.slice(0,2)+'_garden';
+    floor+=rect(b,'#daf2e4','class="zone garden" data-place="'+id+'" '+outline,3);
+  }
+  // Quiet contextual blocks outside the walkable polygons are illustrative, not goals.
+  floor+=rect([-14.2,-7,-3.4,9],'#e7edf5',outline);
+  floor+=rect([-4.6,-.62,9,15.2],'#e7edf5',outline);
+  floor+=rect([4.7,7,-16.6,-11.4],'#e4ebf4',outline);
+  for(const [k,b] of Object.entries(rooms)) {
+    floor+=rect(b,k==='lift'?'#f9fbff':'#dfe9fa','class="zone" data-place="'+k+'" '+outline,2);
+  }
+  for(const x of [-13,-10.8,-8.6]){
+    floor+=rect([x-1,x+1,-3.4,-1.4],x===-10.8?'#fff':'#f6f9fd',outline,1);
+    detail+=rect([x-.63,x+.63,-3.5,-3.31],'#9bafcd');
+    detail+=rect([x-.9,x+.9,-1.75,-1.55],'#dae2ef');
+  }
+  floor+=rect([-4.63,4.63,-6.64,6.64],'url(#hatch)',line,4);
+  for(let i=0;i<2;i++){
+    const x=-4.16+i*.93;
+    floor+=rect([x,x+.85,-3.2,3.2],'#e2eaf5',outline,5);
+    for(let j=-7;j<8;j++)detail+=rect([x+.12,x+.73,j*.34,j*.34+.07],'#becce0');
+  }
+  floor+=rect([-.83,.95,-12.98,-9.2],'#fdf1df','stroke="#dfbc86" stroke-width="2"');
+  for(let j=0;j<8;j++)detail+=rect([-.83,.95,-12.95+.465*j,-12.9+.465*j],'#d7aa6d');
+  for(const [name,b] of Object.entries(campus.walls)){
+    if(name.endsWith('planter')) detail+=rect(b,'#b4dbbe','stroke="#9ac5a7" stroke-width="1.5"',5);
+    else if(name.startsWith('prop_')||name.includes('armchair')) detail+=rect(b,'#b5c5da','',3);
+    else if(!name.includes('utility_core')) detail+=rect(b,name.includes('pillar')?'#8fa5c2':'#a6b8d0','',.6);
+  }
+  // Short markings face the actual approach coordinate for each room.
+  for(const [k,[x,y]] of Object.entries(campus.stations)){
+    if(k.startsWith('room')) detail+=rect([Math.sign(x)*7.12-.19,Math.sign(x)*7.12+.19,y-.78,y+.78],'#fff');
+    if(['consult','counselling'].includes(k)) detail+=rect([x-.8,x+.8,8.94,9.24],'#fff');
+  }
+  for(const a of [[-9.65,-20.5,14],[-8.65,-19.65,12],[-9.7,-19.4,9],[-4.05,-18,11],[-5,-17.95,8],
+    [10.24,-21.25,11],[9.34,-21.25,9],[4.2,-20.75,14],[5.08,-21.4,8],[9.86,-17.75,10],
+    [-9.7,19.65,12],[-8.75,20.12,10],[-4.95,19.92,13],[-5.78,20.65,8],[-10.23,16.6,9]])detail+=arbre(...a);
+  $('base').innerHTML='<g class="paper">'+paper+'</g>'+floor+detail;
+  const note=(p,txt,style='')=>group(p,'<text transform="rotate('+(portrait?90:0)+')" class="mapNote '+style+'" y="4">'+txt+'</text>');
+  $('labels').innerHTML=Object.keys(anchor).map(placeLabel).join('')+
+    note([.57,0],'中 庭','atrium')+note([-10.7,7.05],'洗手間','minor')+note([-2.6,12.1],'設備間','minor')+
+    note([.05,-14.6],'樓梯','stairs');
+  lastChoice=null;
+}
+function setView(){
+  const {width,height}=$('map').getBoundingClientRect();
+  portrait=height>width*1.12;
+  vb=portrait?[-312,-465,564,940]:[-472,-314,927,577];
+  $('map').setAttribute('viewBox',vb.join(' '));
+  document.querySelector('.north').classList.toggle('up',portrait);
+  drawBase();
+  viewTransform();
+  updateMap();
+}
+function viewTransform(){
+  const {width,height}=$('map').getBoundingClientRect();
+  const ratio=Math.min(width/vb[2],height/vb[3]);
+  pan=pan.map((v,i)=>Math.min(1,Math.max(-1,v/((zoom-1)*vb[2+i]*.50||1)))*(zoom-1)*vb[2+i]*.50);
+  $('view').setAttribute('transform',translate(pan)+' scale('+zoom+') rotate('+(portrait?-90:0)+')');
+  $('minus').disabled=zoom<=1;$('plus').disabled=zoom>=3.99;
+  const unit=ratio*zoom*5*S>128?2:5;
+  $('scale').style.width=(ratio*zoom*unit*S)+'px';
+  put('scale',unit+' m');
+}
+const zoomBy=amt=>{
+  const width=$('map').getBoundingClientRect().width,small=width*zoom<620;
+  zoom=Math.max(1,Math.min(4,zoom*amt));
+  if(small!==(width*zoom<620)){drawBase();updateMap()}
+  viewTransform();
+};
+$('plus').onclick=()=>zoomBy(1.3);
+$('minus').onclick=()=>zoomBy(1/1.3);
+$('fit').onclick=()=>zoomBy(0);
+$('map').onwheel=e=>{e.preventDefault();zoomBy(e.deltaY<0?1.13:1/1.13)};
+$('map').onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  dragged=false;
+  panStart=[e.clientX,e.clientY,...pan,e.target.closest('[data-place]')?.dataset.place];
+  $('map').setPointerCapture(e.pointerId);
+};
+$('map').onpointermove=e=>{
+  if(!panStart||!e.isPrimary)return;
+  const dx=e.clientX-panStart[0],dy=e.clientY-panStart[1];
+  if(Math.abs(dx)+Math.abs(dy)>6)dragged=true;
+  if(!dragged||zoom===1)return;
+  const ratio=$('map').getScreenCTM().a;
+  pan=[panStart[2]+dx/ratio,panStart[3]+dy/ratio];viewTransform();
+};
+$('map').onpointerup=e=>{
+  if(!e.isPrimary)return;
+  const id=panStart?.[4];
+  panStart=null;
+  if(!dragged&&id)selectPlace(id,true);
+};
+$('map').onpointercancel=$('map').onlostpointercapture=()=>{panStart=null;};
+function updateMap(){
+  const r=state.route||{}, stations=r.stations||{}, pos=r.localized&&r.pose;
+  const isCampus=r.map_id==='hkuspace_10f';
+  const visible=isCampus || !linked || state.profile==='preview';
+  $('view').setAttribute('visibility',visible?'visible':'hidden');
+  show('blank',!visible);
+  for(const cls of ['.zoom','.legend','.maptools','#scale'])document.querySelector(cls).hidden=!visible;
+  put('floorNo',visible?'10F':'—');
+  put('building',visible?'HKU SPACE':'AutoWheel');
+  put('floorName',visible?'校園平面圖':r.map_id==='custom'?'自訂地圖':'感測器監測');
+  if(!visible){
+    put('blank',r.map_id==='custom'?(pos?'定位座標  '+pos.slice(0,2).map(n=>n.toFixed(2)).join(', ')+' m':'自訂地圖 · 等待定位'):'此模式不顯示導航地圖');
+    return;
+  }
+  const choice=r.target||(manual?'':selected);
+  const path=r.target?r.path:r.previews?.[choice];
+  const fixed=JSON.stringify([choice,stations,manual]);
+  if(lastChoice!==fixed){
+    lastChoice=fixed;
+    $('view').querySelectorAll('.zone,.place').forEach(el=>el.classList.toggle('chosen',el.dataset.place===choice));
+    let pins='';
+    for(const [key,p] of Object.entries(stations)){
+      if(!places[key])continue;
+      const active=key===choice;
+      pins+=group(p,active?
+        '<circle r="15" fill="#2b58f4" opacity=".16"/><circle r="10" fill="#2455ee" stroke="white" stroke-width="3"/><circle r="3.5" fill="white"/>':
+        '<circle r="5.8" stroke="#829abf" stroke-width="2.6" fill="white"/>',
+        'data-place="'+key+'" class="station"');
+    }
+    $('pins').innerHTML=pins;
+  }
+  const points=$('showRoute').checked&&path?.length>1&&pos?'M'+path.map(point).join(' L'):'';
+  if(points!==mapKey){
+    mapKey=points;
+    for(const k of ['route','routeBase'])$(k).setAttribute('d',points);
+  }
+  $('route').setAttribute('stroke-dasharray',r.target?'none':'9 9');
+  $('routeKey').classList.toggle('solid',!!r.target);
+  put('routeKey',r.target?'導航路線':'預覽路線');
+  $('routeKey').hidden=!points;
+  $('labels').setAttribute('visibility',$('showLabels').checked&&visible?'visible':'hidden');
+  $('car').setAttribute('visibility',pos?'visible':'hidden');
+  if(pos)$('car').setAttribute('transform',translate(point(pos))+' rotate('+(90-pos[2]*180/Math.PI)+')');
+  $('cloud').setAttribute('d',$('showLaser').checked&&state.scan_pts?.length?state.scan_pts.map(p=>'M'+point(p)+'h.1').join(''):'');
+}
+
+let state={},linked=false,socket,lastFrame=0,held=null,velocity={v:0,w:0};
+let selected='',manual=false,backend='',listKey='',sceneKey='',inFlight=0,journeyLength=0;
+const webotsIds=Object.fromEntries(Object.entries(places).map(([k,v])=>[v[3],k]));
+const num=(n,d=2)=>Number.isFinite(n)?n.toFixed(d):'—';
+const reasonText={drop_left:'左方落差',drop_right:'右方落差',tof_left_lost:'左 ToF 斷線',
+  tof_right_lost:'右 ToF 斷線',soft_stop:'已按下軟急停',vision_stop:'視覺偵測到風險',
+  vision_lost:'等待相機',scan_lost:'等待雷達',link_lost:'心跳中斷',command_lost:'指令逾時',
+  lidar_stop:'前方有障礙物',cliff:'地面落差',waiting:'等待安全資料'};
+const phaseText={pending:'等待仲裁',running:'導航中',arrived:'已到達',cancelled:'已取消導航',
+  unlocalized:'尚未定位',localizing:'定位中',server_offline:'導航服務離線',blocked:'前方沒有可用路線',rejected:'目標被拒絕'};
+function normalizeWebots(d){
+  const s=d.safety||{}, live=d.safety_live!==false, valid=d.pose_live!==false;
+  const target=webotsIds[d.active_destination]||d.active_destination;
+  const reason=!live?'waiting':s.soft_estop?'soft_stop':s.tof_cliff_estop?'cliff':s.stair_estop?'vision_stop':
+    s.proximity_estop?'lidar_stop':s.speed_scale===0?'vision_stop':'';
+  return {...d,profile:'webots',status:{state:reason?'stop':s.speed_scale<1?'slow':(s.cmd_v||s.cmd_w)?'cruise':'ready',
+    reason,latched:!!s.soft_estop,can_reset:live&&!s.tof_cliff_estop&&!s.stair_estop&&!s.proximity_estop,
+    mode:target?'nav':held!==null?'web':'idle',scale:live?s.speed_scale:null},
+    safety:live?s:{},
+    wheels:live?{v:s.cmd_v,w:s.cmd_w}:null,ground:live?{left:s.tof_left_m,right:s.tof_right_m}:{},
+    lights:{colors:live?[s.led_hex]:[]},route:{map_id:'hkuspace_10f',stations:campus.stations,
+      pose:valid?d.robot_pose:null,localized:valid,target,phase:target?'running':'idle',
+      path:target&&d.plan_live!==false?d.plan_pts:[]}};
+}
+function send(op,data={}){
+  if(!socket||socket.readyState!==1||(!linked&&op!=='login'))return;
+  let m={op,...data};
+  if(backend==='webots'){
+    m=({station:{action:'dispatch',destination:places[data.name]?.[3]},
+      scene:{action:'demo_scenario',scenario:data.name},drive:{action:'teleop',v:data.v*.4,w:data.w*.8},
+      stop:{action:'estop',active:true},reset:{action:'estop',active:false},cancel:{action:'cancel'},
+      door:{action:'lift_door',cmd:data.cmd}})[op];
+    if(!m)return;
+  }
+  socket.send(JSON.stringify(m));
+}
+function ready(){
+  const s=state.status;
+  return linked && s && !s.reason && !s.latched && s.state!=='stop' && state.wheels && !state.wheels.watchdog;
+}
+function selectPlace(id,scroll){
+  if(!id||state.route?.target||held!==null||!Object.hasOwn(state.route?.stations||{},id))return;
+  selected=id;manual=false;$('search').value='';
+  render(state);
+  if(scroll) $('destinations').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+}
+function buildList(stations){
+  const q=$('search').value.trim().toLowerCase(),keys=Object.keys(stations);
+  const key=JSON.stringify([keys,q]);
+  if(key!==listKey){
+    listKey=key;
+    const box=$('destinations');box.replaceChildren();
+    let lastGroup;
+    for(const id of keys){
+      if(q&&!(label(id)+' '+id).toLowerCase().includes(q))continue;
+      const [no,name,iconId]=places[id]||['',id,'pin'];
+      const type=no?'room':iconId==='leaf'?'garden':'service';
+      if(lastGroup&&type!==lastGroup){
+        const rule=document.createElement('div');rule.className='divider';box.append(rule);
+      }
+      lastGroup=type;
+      const el=document.createElement('button');
+      el.className='dest '+type;el.dataset.id=id;
+      if(no)el.dataset.room='';
+      el.innerHTML='<span class="badge">'+icon(iconId)+'</span><span class="caption">'+(no?'<b>'+no+'</b>':'')+'<span></span></span><span class="radio">'+icon('check',14)+'</span>';
+      el.querySelector('.caption span').textContent=name;
+      el.onclick=()=>selectPlace(id,!!q);
+      box.append(el);
+    }
+    if(!box.children.length)box.textContent=q?'找不到符合的站點':linked?'等待站點資料':'尚未連線';
+  }
+  for(const el of $('destinations').querySelectorAll('button')){
+    el.setAttribute('aria-pressed',String(el.dataset.id===selected));
+  }
+}
+function metres(path){
+  if(!path||path.length<1)return '';
+  const d=path.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-path[i][0],p[1]-path[i][1]),0);
+  return num(d,1)+' m';
+}
+function navigation(){
+  const r=state.route||{},stations=r.stations||{},active=!!r.target;
+  if(!Object.hasOwn(stations,selected))selected=stations.room1003?'room1003':Object.keys(stations)[0]||'';
+  if(active){manual=false;selected=r.target;inFlight=0;}
+  $('manual').disabled=active||Date.now()<inFlight;
+  $('auto').setAttribute('aria-pressed',String(!manual));
+  $('manual').setAttribute('aria-pressed',String(manual));
+  show('dispatch',!active&&!manual);show('journey',active);show('joystick',manual);
+  buildList(stations);
+  const ok=ready(),s=state.status;
+  const preview=r.previews?.[selected],distance=metres(preview);
+  put('tripName',label(selected)||'未選擇站點');
+  put('distance',distance||(state.profile==='demo'&&selected?'暫無路線':''));
+  $('start').disabled=!(ok&&s.mode==='idle'&&selected&&r.localized&&stations[selected]&&
+      (state.profile!=='demo'||preview)&&Date.now()>=inFlight&&held===null);
+  show('relocalize',state.profile==='navigation'&&!r.localized);
+  $('relocalize').disabled=!linked||s?.mode!=='idle';
+  put('goal',label(r.target)||'');
+  put('phase',s?.state==='stop'?'已停止':phaseText[r.phase]||'導航中');
+  const remain=metres(r.path);
+  if(!active)journeyLength=0;
+  if(active&&remain&&!journeyLength)journeyLength=parseFloat(remain);
+  show('progress',active&&journeyLength&&remain&&state.profile==='demo');
+  if(remain&&journeyLength)$('progress').value=1-parseFloat(remain)/journeyLength;
+  put('remaining',remain?'剩餘路線 '+remain:state.mission_status||'等待路線');
+  $('stick').setAttribute('aria-disabled',String(!ok));
+  put('manualHint',!ok?'暫停控制':held!==null?'手動控制中':'最高速度 0.40 m/s');
+  updateMap();
+}
+function telemetry(){
+  if($('telemetry').hidden)return;
+  const {wheels:w={},ground:g={},lights:l={},status:s={}}=state;
+  let fields={'線速度':num(w?.v)+' m/s','角速度':num(w?.w)+' rad/s','左 / 右 ToF':num(g.left)+' / '+num(g.right)+' m',
+    '速度比例':Number.isFinite(s.scale)?Math.round(s.scale*100)+'%':'—'};
+  if(backend==='webots'){
+    Object.assign(fields,{'DAC 電壓':num(state.safety?.live_dac_voltage_v)+' V','升降機門':state.lift_door_state,'任務':state.mission_status});
+  }else fields['左 / 右輪速']=num(w?.left)+' / '+num(w?.right)+' m/s';
+  const dl=$('telemetry').querySelector('dl');
+  dl.replaceChildren();
+  for(const [k,v] of Object.entries(fields)){
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=k;dd.textContent=v;dl.append(dt,dd);
+  }
+  $('led').replaceChildren(...(l.colors||[]).map(c=>{const el=document.createElement('i');el.style.backgroundColor=c;return el}));
+}
+function scenes(){
+  const sim=state.profile==='webots';
+  show('scenario',linked&&(state.profile==='demo'||sim));show('advanced',sim);show('laserLayer',sim);
+  if(sceneKey===state.profile)return;
+  sceneKey=state.profile;
+  const names=sim?{normal:'正常通行',crowd_yield:'人群讓路',no_yield:'行人停留',cargo_block:'貨物阻路',pop_out:'行人突然出現'}:
+    {clear:'正常通行',person:'行人減速',obstacle:'前方障礙',stairs:'樓梯風險',drop:'左側落差',lost:'右 ToF 斷線'};
+  const box=$('scenes').querySelector('div');box.replaceChildren();
+  for(const [key,label] of Object.entries(names)){
+    const button=document.createElement('button');button.dataset.scene=key;button.textContent=label;
+    button.onclick=()=>{release();send('scene',{name:key});closeMenus()};
+    box.append(button);
+  }
+}
+function render(d){
+  state=d;
+  const s=d.status||{},w=d.wheels||{},r=d.route||{},fault=d.ground?.fault||s.reason;
+  const mode=!linked||!d.status?'offline':!d.wheels||w.watchdog?'stop':s.state;
+  document.body.dataset.state=mode;
+  put('profile',({demo:'校園模擬',webots:'Webots 模擬',bench:'感測台架',mapping:'手推建圖',navigation:'定位導航',preview:'離線預覽'})[d.profile]||'導航控制台');
+  put('status',!linked?'未連線':!d.status||d.safety_live===false?'等待安全資料':!d.wheels||w.watchdog?'底盤資料逾時':
+    ({stop:'已停止',slow:'行人減速',cruise:'行駛中',ready:'準備就緒'})[s.state]||'等待資料');
+  const text=reasonText[fault]||fault||(r.boundary?'已到模擬邊界':s.mode==='web'?'手動控制':
+    s.state==='slow'?'速度限制 '+Math.round(s.scale*100)+'%':phaseText[r.phase]||(!r.localized&&r.stations?'等待定位':'等待操作'));
+  put('reason',!linked?'重新整理頁面以連線':text+(s.latched?' · 已鎖定':''));
+  if($('signal').dataset.mode!==mode){
+    $('signal').dataset.mode=mode;
+    $('signal').innerHTML=icon(['stop','slow','offline'].includes(mode)?'warn':'shield');
+  }
+  show('reset',s.latched);$('reset').disabled=!(linked&&s.latched&&s.can_reset);
+  $('stop').disabled=!linked;
+  if(!ready()||r.target||r.boundary&&s.mode==='idle'&&held!==null&&Date.now()-heldSince>250)release();
+  put('speed',num(w.v));
+  const isSim=d.profile==='webots';
+  put('metricLabel',isSim?'即時 DAC':'左 / 右 ToF');
+  put('metric',isSim?num(d.safety?.live_dac_voltage_v):num(d.ground?.left)+' / '+num(d.ground?.right));
+  put('unit',isSim?'V':'m');
+  scenes();navigation();telemetry();
+}
+const menus={details:'telemetry',layers:'mapMenu',scenario:'scenes'};
+function closeMenus(){
+  for(const [btn,id] of Object.entries(menus)){show(id,false);$(btn).setAttribute('aria-expanded','false')}
+}
+for(const [btn,id] of Object.entries(menus)){
+  $(btn).onclick=()=>{
+    const open=$(id).hidden;closeMenus();
+    if(open){show(id,true);$(btn).setAttribute('aria-expanded','true');telemetry()}
+  };
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,[aria-expanded]'))closeMenus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();release()}});
+$('mapMenu').onchange=updateMap;
+$('scenario').setAttribute('aria-label','模擬情境');
+$('search').oninput=navigation;
+$('find').onclick=()=>{const open=$('search').hidden;show('search',open);$('search').value='';navigation();if(open)$('search').focus()};
+$('start').onclick=()=>{
+  if($('start').disabled||!ready())return;
+  inFlight=Date.now()+1500;send('station',{name:selected});navigation();
+};
+$('openDoor').onclick=()=>send('door',{cmd:'open'});
+$('closeDoor').onclick=()=>send('door',{cmd:'close'});
+$('cancel').onclick=()=>{release();send('cancel')};
+$('reset').onclick=()=>{release();send('reset')};
+$('stop').onclick=()=>{send('stop');release();closeMenus()};
+$('relocalize').onclick=()=>send('station',{name:'relocalize'});
+$('auto').onclick=()=>{release();manual=false;navigation()};
+$('manual').onclick=()=>{if(!state.route?.target){manual=true;navigation()}};
+let heldSince=0;
+function release(){
+  if(held!==null){
+    send('drive',{v:0,w:0});
+    if(backend!=='webots')send('cancel');
+  }
+  held=null;velocity={v:0,w:0};$('knob').style.transform='';
+}
+function move(e){
+  if(held!==e.pointerId)return;
+  const r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  const radius=r.width*.31,L=Math.max(radius,Math.hypot(x,y));
+  velocity={v:-y/L,w:-x/L};
+  $('knob').style.transform='translate('+x*radius/L+'px,'+y*radius/L+'px)';
+}
+$('stick').onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||held!==null||!manual||!ready()||state.status.mode!=='idle')return;
+  held=e.pointerId;heldSince=Date.now();e.currentTarget.setPointerCapture(held);send('web');move(e);
+};
+$('stick').onpointermove=move;
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,e=>{if(held===e.pointerId)release()});
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+window.addEventListener('pagehide',()=>{release();socket?.close()});
+function login(key){send('login',{key});$('login').close();$('login').querySelector('input').value=''}
+$('login').querySelector('form').onsubmit=e=>{e.preventDefault();login($('login').querySelector('input').value)};
+function connect(){
+  socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  socket.onmessage=e=>{
+    const d=JSON.parse(e.data);
+    if('auth' in d){
+      backend='pi';if(d.auth)$('login').showModal();else login('');return;
+    }
+    if('robot_pose' in d)backend='webots';
+    lastFrame=Date.now();linked=true;
+    put('link','已連線');$('link').className='ok';
+    render(backend==='webots'?normalizeWebots(d):d);
+  };
+  socket.onclose=e=>{
+    linked=false;release();closeMenus();$('login').close();render({});
+    put('link','已斷線');$('link').className='';
+    if(e.code===4002)put('reason','已有另一個面板在線');
+    if(e.code===4001)put('reason','密鑰不符，請重新整理');
+  };
+  setInterval(()=>{
+    if(!linked)return;
+    if(Date.now()-lastFrame>750){release();linked=false;socket.close();render({});return}
+    if(backend==='pi')send('pulse');
+    if(held!==null&&ready())send('drive',velocity);
+  },85);
+}
+setView();new ResizeObserver(setView).observe($('canvas'));
+if(location.protocol==='file:'){
+  render({profile:'preview',route:{map_id:'hkuspace_10f',stations:campus.stations}});
+  put('link','離線');put('reason','靜態地圖 · 未連接控制台');
+}else connect();
+
+</script>
+</body></html>

@@ -1,0 +1,13 @@
+# Table test. Only the scanner is a known reference. Optical and floor sensors
+# are not fused spatially and cannot be used for vehicle motion or navigation.
+measured: false
+track_m: 0.56
+baseline_m: [0.56, 0.56]
+threshold_m: 0.12
+channels: [0, 1]
+mux_address: 112
+frames:
+  lidar_link: [0, 0, 0, 0, 0]
+  camera_link: [0, 0, 0, 0, 0]
+  tof_left_link: [0, 0, 0, 0, 0]
+  tof_right_link: [0, 0, 0, 0, 0]

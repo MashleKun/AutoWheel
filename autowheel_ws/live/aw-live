@@ -1,0 +1,81 @@
+#!/bin/bash
+# Pi OS host, Ubuntu Humble runtime. Bind only sensors selected on the command line.
+set -euo pipefail
+umask 077
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+base=/opt/autowheel
+app=$(cd "$(dirname "$0")" && pwd -P)
+work="$HOME/AutoWheel"
+mkdir -p "$work"/{ros,logs,maps,reports,config}
+cd "$app"
+declare -a devices=()
+fail(){ echo "$*" >&2; exit 2; }
+bind_device(){
+    [[ -c "$1" && -r "$1" && -w "$1" ]] || fail "Check permissions on $1"
+    devices+=(--dev-bind "$1" "$1")
+}
+resolve_device(){
+    local link real
+    [[ "$1" != *'/'* && "$1" != '.' && "$1" != '..' ]] || fail 'Expected USB by-id basename'
+    link="$2/$1"
+    real=$(readlink -e "$link") || fail "Not connected: $2/$1"
+    echo "$real"
+}
+serial=-
+camera=-
+topology=off
+if [[ ${1:-} == paired ]]; then
+    mapfile -t pair < "$work/config/live-usb.txt"
+    [[ ${#pair[@]} == 2 ]] || fail "Missing hardware pairing"
+    [[ ${2:-map} == map || ${2:-map} == observe ]] || fail "Use paired map or paired observe"
+    set -- "${2:-map}" "${pair[0]}" "${pair[1]}" "${3:-off}"
+fi
+case "${1:-}" in
+    devices) exec aw devices ;;
+    observe|map)
+        [[ $# -ge 3 && $# -le 4 ]] || fail "Usage: aw-live observe|map C1_BY_ID|- CAMERA_BY_ID|- [off|tca|dual]"
+        if [[ "$2" != - ]]; then
+            serial=$(resolve_device "$2" /dev/serial/by-id)
+            [[ $serial =~ ^/dev/tty(USB|ACM)[0-9]+$ ]] || fail 'Invalid C1 device'
+            bind_device "$serial"
+        fi
+        if [[ "$3" != - ]]; then
+            camera=$(resolve_device "$3" /dev/v4l/by-id)
+            [[ $camera =~ ^/dev/video[0-9]+$ && "$3" == *-video-index0 ]] || fail 'Select a UVC capture endpoint'
+            bind_device "$camera"
+        fi
+        topology=${4:-off}
+        case "$topology" in
+            off) ;;
+            tca) bind_device /dev/i2c-1 ;;
+            dual) bind_device /dev/i2c-1; bind_device /dev/i2c-2 ;;
+            *) fail 'Invalid ToF topology' ;;
+        esac
+        [[ "${#devices[@]}" -gt 0 ]] || fail 'No physical sensors selected'
+        [[ "$1" != map || "$serial" != - ]] || fail 'Mapping requires C1'
+        if ss -lntH 'sport = :18084' | grep -q .; then fail 'Port 18084 already occupied'; fi
+        exec 9>"$work/ros/live.lock"
+        flock -n 9 || fail 'Live stack already running'
+        for ((i=2; i<${#devices[@]}; i+=3)); do
+            if fuser -s "${devices[$i]}"; then fail "Busy: ${devices[$i]}"; fi
+        done
+        set -- /usr/bin/python3 -u /work/live/start.py "$1" "$serial" "$camera" "$topology" ;;
+    save) set -- /aw/install/lib/autowheel_slam/map_capture ;;
+    check) set -- python3 -B /work/live/start.py check ;;
+    ros) set -- bash --norc -i ;;
+    *) fail 'Use devices, observe, map, save, check or ros.' ;;
+esac
+test -r "$base/ros/opt/ros/humble/setup.bash" || fail 'Humble image unavailable'
+packages=/aw/install/lib/python3.10/site-packages
+exec bwrap --die-with-parent --unshare-user --unshare-pid --clearenv \
+    --ro-bind "$base/ros" / --dev /dev --proc /proc --tmpfs /tmp --ro-bind /sys /sys \
+    --ro-bind "$app/camera.py" "$packages/autowheel_bringup/camera.py" \
+    --ro-bind "$app/vision.py" "$packages/autowheel_safety/vision.py" \
+    --dev-bind /dev/shm /dev/shm --bind "$work" /work --ro-bind "$app" /work/live \
+    --ro-bind "$base/runtime" /aw/runtime "${devices[@]}" --chdir /work/ros \
+    --setenv HOME /work --setenv USER autowheel --setenv ROS_DOMAIN_ID 87 --setenv ROS_LOG_DIR /work/logs \
+    --setenv PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    --setenv TERM xterm-256color --setenv LANG C.UTF-8 --setenv ROS_DISTRO humble \
+    --setenv PYTHONDONTWRITEBYTECODE 1 --setenv OPENBLAS_NUM_THREADS 1 --setenv OMP_NUM_THREADS 1 \
+    --setenv FASTRTPS_DEFAULT_PROFILES_FILE /aw/runtime/shm.xml --setenv RMW_IMPLEMENTATION rmw_fastrtps_cpp \
+    /bin/bash -ec 'source /opt/ros/humble/setup.bash; source /aw/install/local_setup.bash; export PYTHONPATH="/aw/vendor:$PYTHONPATH"; exec "$@"' aw-live "$@"
