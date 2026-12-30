@@ -1,0 +1,9 @@
+[Unit]
+Description=AutoWheel read-only Ubuntu 22.04 ARM64 ROS 2 Humble image
+
+[Mount]
+What=/opt/autowheel/humble.sqfs
+Where=/opt/autowheel/ros
+Type=squashfs
+Options=loop,ro,nodev,nosuid
+TimeoutSec=20

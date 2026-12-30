@@ -1,0 +1,9 @@
+{"seconds": 15, "stats": {"1": {"split_ok": 98, "combined_ok": 98, "polls": 978, "valid": 150}, "2": {"split_ok": 98, "combined_ok": 98, "polls": 978, "valid": 149}}, "maxgap": {"1": 0.111, "2": 0.112}}
+{"seconds": 30, "stats": {"1": {"split_ok": 196, "combined_ok": 196, "polls": 1958, "valid": 300}, "2": {"split_ok": 196, "combined_ok": 196, "polls": 1958, "valid": 298}}, "maxgap": {"1": 0.111, "2": 0.112}}
+{"seconds": 45, "stats": {"1": {"split_ok": 294, "combined_ok": 294, "polls": 2938, "valid": 449}, "2": {"split_ok": 294, "combined_ok": 294, "polls": 2938, "valid": 448}}, "maxgap": {"1": 0.114, "2": 0.113}}
+{"seconds": 60, "stats": {"1": {"split_ok": 392, "combined_ok": 392, "polls": 3917, "valid": 599}, "2": {"split_ok": 392, "combined_ok": 392, "polls": 3917, "valid": 596, "invalid": 1}}, "maxgap": {"1": 0.114, "2": 0.117}}
+{"seconds": 75, "stats": {"1": {"split_ok": 490, "combined_ok": 490, "polls": 4895, "valid": 749}, "2": {"split_ok": 490, "combined_ok": 490, "polls": 4895, "valid": 745, "invalid": 1}}, "maxgap": {"1": 0.114, "2": 0.117}}
+{"seconds": 90, "stats": {"1": {"split_ok": 588, "combined_ok": 588, "polls": 5875, "valid": 899}, "2": {"split_ok": 588, "combined_ok": 588, "polls": 5875, "valid": 894, "invalid": 1}}, "maxgap": {"1": 0.114, "2": 0.117}}
+{"seconds": 105, "stats": {"1": {"split_ok": 686, "combined_ok": 686, "polls": 6855, "valid": 1049}, "2": {"split_ok": 686, "combined_ok": 686, "polls": 6855, "valid": 1043, "invalid": 1}}, "maxgap": {"1": 0.114, "2": 0.117}}
+{"seconds": 120, "stats": {"1": {"split_ok": 784, "combined_ok": 784, "polls": 7836, "valid": 1198}, "2": {"split_ok": 784, "combined_ok": 784, "polls": 7836, "valid": 1192, "invalid": 1}}, "maxgap": {"1": 0.114, "2": 0.117}}
+{"seconds": 120, "stats": {"1": {"split_ok": 784, "combined_ok": 784, "polls": 7836, "valid": 1198}, "2": {"split_ok": 784, "combined_ok": 784, "polls": 7836, "valid": 1192, "invalid": 1}}, "maxgap": {"1": 0.114, "2": 0.117}}

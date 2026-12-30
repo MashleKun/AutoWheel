@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoWheel | Pi 5 雙 ToF 接線卡</title>
+<style>
+body{font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif;color:#162c40;background:#eef3f6;margin:0}
+main{max-width:1070px;margin:auto;padding:3vw}h1{line-height:1.3;margin:6px 0 20px}strong{color:#006356}
+aside{background:#fff2d8;color:#7f4304;padding:14px 18px;border-radius:12px}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+article{background:white;padding:18px;border-radius:14px}h2{font-size:19px;margin:0 0 9px}
+.pins{display:grid;grid-template-columns:repeat(20,minmax(37px,1fr));gap:5px;background:#142b39;padding:14px;margin:10px 0;border-radius:10px;overflow:auto;color:#a5b6c2}
+.pins b{display:grid;place-items:center;border-radius:50%;aspect-ratio:1;font-size:14px;border:1px solid #44616b}
+.pins .bad{color:#ffa792;border-color:#ce7154;border-style:dashed}
+.pins .l,.pins .r{background:#6af4cb;color:#0a3a3b}.pins .r{background:#a9c9ff;color:#122f53}
+.wire{display:grid;grid-template-columns:1fr 1fr;padding:9px 5px;cursor:pointer;border-bottom:1px solid #edf2f4}
+.wire:has(:checked){color:#057868;background:#e3f8f1}input{accent-color:teal;width:18px;height:18px;vertical-align:middle;margin-right:9px}
+.pins .active{outline:3px solid #fcbb36;outline-offset:1px}small{font-size:14px}footer{padding-top:16px}
+@media(max-width:750px){section{grid-template-columns:1fr}}@media print{.pins{grid-template-columns:repeat(20,1fr);print-color-adjust:exact}.pins b{font-size:11px}}
+</style><main>
+<strong>AutoWheel　/　Raspberry Pi 5　·　台架接線卡</strong>
+<h1>雙 VL53L1X 直連，8 條母對母杜邦線</h1>
+<aside>先正常關機，拔掉 USB-C 及其他供電。只適用於已焊排針、VIN 支援 3.3 V、I²C 電平兼容 3.3 V 的模組。右板需有合適的 SDA、SCL 上拉。未確認前請勿通電。兩顆均不接 TCA。</aside>
+<p>Pi 元件朝上，USB-A 和網口朝右，40 針排針橫放在上方。數字是<b>實體針號</b>。認準板上 1 號標記，勿靠線色判斷。</p>
+<small>外排靠板邊　·　2、4 號是 5 V，兩個都留空</small>
+<div class="pins" id="pins"></div><small>內排靠處理器　·　左下角為 1 號　·　窄螢幕可左右捲動</small>
+<p>在下表點選已接好的線。對應針腳會出現金色外圈。每列由感測板上的字找起，請勿猜測模組排針順序。</p>
+<section id="lists"></section>
+<footer><b id="result"></b>　只代表手動勾選。接線後先核對近照，XSHUT、GPIO1、VDD 留空。第二組使用 GPIO4、GPIO5，分別在實體 7、29 號，彼此相隔很遠。若板子沒有 VIN 或標示不同，請停下核對規格。</footer>
+<p>雷達使用原廠 USB 轉接板，攝像頭使用原配 USB 線。兩者都不接排針。燈帶、車載電源、原車控制器和繼電器本輪不接。</p>
+<script>
+const pins=document.getElementById('pins'),lists=document.getElementById('lists');
+for(const first of [2,1])for(let n=first;n<=40;n+=2){
+ const b=document.createElement('b');b.id='p'+n;b.textContent=n;if(n===2||n===4)b.className='bad';pins.append(b)
+}
+function count(){document.getElementById('result').textContent='已勾選 '+document.querySelectorAll('input:checked').length+' / 8'}
+for(const [name,side,rows] of [
+ ['左板　·　I²C 1','l',[[1,'VIN','3.3 V'],[6,'GND','地'],[3,'SDA','GPIO2'],[5,'SCL','GPIO3']]],
+ ['右板　·　I²C 2','r',[[17,'VIN','3.3 V'],[20,'GND','地'],[7,'SDA','GPIO4'],[29,'SCL','GPIO5']]]]){
+ const a=document.createElement('article');a.innerHTML='<h2>'+name+'</h2>';lists.append(a);
+ for(const [n,k,t] of rows){
+ const p=document.getElementById('p'+n);p.className=side;
+ const l=document.createElement('label');l.className='wire';l.innerHTML='<b><input type="checkbox">'+k+'</b><span>→ '+n+' 號　'+t+'</span>';
+ l.onchange=e=>{p.classList.toggle('active',e.target.checked);count()};a.append(l)
+ }}
+count()
+</script></main></html>

@@ -1,0 +1,8 @@
+{"fault": "left", "reason": "cliff", "backend": "mock", "first_zero_ms": 296.0, "latched": true}
+{"fault": "right", "reason": "cliff", "backend": "mock", "first_zero_ms": 292.5, "latched": true}
+{"fault": "drop_left", "reason": "cliff", "backend": "mock", "first_zero_ms": 15.6, "latched": true}
+{"fault": "invalid_right", "reason": "cliff", "backend": "mock", "first_zero_ms": 20.4, "latched": true}
+{"fault": "scan", "reason": "scan_lost", "backend": "mock", "first_zero_ms": 399.8, "latched": true}
+{"fault": "vision", "reason": "vision_lost", "backend": "mock", "first_zero_ms": 639.8, "latched": true}
+{"fault": "heartbeat", "reason": "link_lost", "backend": "mock", "first_zero_ms": 288.1, "latched": true}
+{"fault": "mux", "reason": "watchdog", "backend": "mock", "first_zero_ms": 286.8, "latched": null}

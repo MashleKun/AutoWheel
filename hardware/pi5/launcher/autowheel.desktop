@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AutoWheel Offline Test
+Name[zh_TW]=AutoWheel 離線自測
+Name[zh_CN]=AutoWheel 离线自测
+Icon=utilities-terminal
+TryExec=/usr/local/bin/aw
+Exec=/usr/local/bin/aw menu
+Terminal=true
+Categories=Development;Science;

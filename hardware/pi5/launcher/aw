@@ -1,0 +1,149 @@
+#!/bin/bash
+# Pi 5 host launcher. Only map the device explicitly requested for this command.
+set -euo pipefail
+umask 077
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+BASE=/opt/autowheel
+ROOT="$BASE/ros"
+WORK="$HOME/AutoWheel"
+usage() {
+    cat <<'EOF'
+AutoWheel v2 | Pi 5   離線台架工具  ·  MOCK ONLY
+  aw demo [lan]              虛擬場景、站點、搖桿、故障演練
+  aw demo-ros                 進入示範用 ROS 終端
+  aw pair tca                 I²C 1 → TCA9548A CH0 左、CH1 右
+  aw pair dual                直接接 I²C 1 左、2 右
+  aw bench                    監察另開的感測節點
+  aw bench tca /dev/ttyUSB0 /dev/video0 [lan]   整套台架，亦可選 dual
+  aw mapping laser /dev/ttyUSB0     手推建圖，C1 會轉動
+  aw save-map                 建圖時在另一終端儲存
+  aw navigation tca /dev/ttyUSB0 /dev/video0    只輸出模擬輪速，需自備地圖及站點
+  aw announce [wlan0]         查看本機 IP，嘗試臨時發佈 wheelchair.local
+  aw check                   查看主機與設備，結果存入 ~/AutoWheel/reports
+  aw test                    離線自測 ROS 2、相機軟件、ToF、YOLO 及雷達軟件
+  aw devices                 列出相機、USB 串口及 I²C，不掃描位址
+  aw camera /dev/video0      USB 相機，發佈 /camera/image_raw
+  aw person /dev/video0      相機 + 行人檢測，另發佈 /vision/hud_image
+  aw lidar /dev/ttyUSB0      C1 掃描，雷達會旋轉，發佈 /scan
+  aw tof left 1              讀取左 VL53L1X，發佈 /tof/cliff_left
+  aw tof right 2             讀取右 VL53L1X，發佈 /tof/cliff_right
+  aw ros                     進入本機 ROS 2 Humble 終端
+  aw verify                  校驗離線檔案
+先用 aw devices 核實裝置。可用已綁定的 /dev/aw-c1。只在信任的網絡加 lan。
+只供與底盤斷開的感測台架。請勿接入原車控制器。Ctrl+C 停止。
+EOF
+}
+inventory() {
+    mkdir -p "$WORK/reports"
+    local t
+    t=$(mktemp "$WORK/reports/.pending.XXXXXXXX")
+    if python3 -I -B "$BASE/diagnostics/check.py" >"$t"; then
+        mv -f -- "$t" "$WORK/reports/host.json"
+    else
+        rm -f -- "$t"
+        return 1
+    fi
+}
+device() {
+    if [[ ! -c "$1" || ! -r "$1" || ! -w "$1" ]]; then
+        echo "Missing device or permissions: $1. Check aw devices." >&2
+        exit 3
+    fi
+    devices+=(--dev-bind "$1" "$1")
+}
+bad() { usage >&2; exit 2; }
+# Fast DDS derives host identity from network interfaces even for SHM-only
+# transport. Keep ROS tools and the dashboard in the same network namespace.
+declare -a devices=() network=()
+domain=82
+pair() {
+    case "$1" in
+        tca) device /dev/i2c-1 ;;
+        dual) device /dev/i2c-1; device /dev/i2c-2 ;;
+        *) bad ;;
+    esac
+}
+serial() {
+    local port="$1"
+    if [[ $port == /dev/aw-c1 ]]; then port=$(readlink -e "$port"); fi
+    [[ "$port" =~ ^/dev/tty(USB|ACM)[0-9]+$ ]] || bad
+    device "$port"
+    serial_path=$port
+}
+case "${1:-help}" in
+    help|-h|--help) usage; exit 0 ;;
+    report) inventory; exit 0 ;;
+    check) inventory; cat "$WORK/reports/host.json"; exit 0 ;;
+    devices)
+        echo 'USB video / V4L2'
+        v4l2-ctl --list-devices 2>/dev/null || true
+        echo 'USB serial'
+        for n in /dev/ttyUSB* /dev/ttyACM*; do
+            [[ -c "$n" ]] || continue
+            echo "$n"
+            udevadm info -q property -n "$n" | grep -E '^ID_(VENDOR_ID|MODEL_ID|MODEL)=' || :
+        done
+        echo 'I2C adapters'
+        i2cdetect -l || :
+        exit 0 ;;
+    verify) cd "$BASE"; exec sha256sum -c SHA256SUMS ;;
+    menu)
+        usage
+        echo
+        echo 'Running offline self-test. No devices will be opened.'
+        if "$0" test; then echo 'PASS'; else echo 'Self-test failed. Save the message above.'; fi
+        read -rp 'Press Enter to close. ' _ || :
+        exit 0 ;;
+    announce) [[ $# -le 2 ]] || bad; exec bash "$BASE/scripts/announce.sh" "${2:-wlan0}" ;;
+    test) [[ $# == 1 ]] || bad; network=(--unshare-net) ;;
+    ros|save-map) [[ $# == 1 ]] || bad ;;
+    demo-ros) [[ $# == 1 ]] || bad; domain=83 ;;
+    pair) [[ $# == 2 ]] || bad; pair "$2" ;;
+    demo|bench|mapping|navigation)
+        lan=false
+        if [[ ${!#} == lan ]]; then lan=true; set -- "${@:1:$#-1}"; fi
+        if [[ $1 == demo ]]; then
+            [[ $# == 1 ]] || bad
+            domain=83
+        fi
+        if [[ $1 == navigation ]]; then
+            [[ -r "$WORK/maps/current.yaml" && -r "$WORK/maps/stations.yaml" ]] ||
+                { echo 'Prepare maps/current.yaml and maps/stations.yaml first.' >&2; exit 2; }
+        fi
+        extra=()
+        if [[ $# == 3 && $2 == laser ]]; then
+            serial "$3"
+            extra=(devices:=laser "lidar:=$serial_path")
+        elif [[ $# == 4 && $4 =~ ^/dev/video[0-9]+$ ]]; then
+            pair "$2"; serial "$3"; device "$4"
+            extra=(devices:=all "topology:=$2" "lidar:=$serial_path" "camera:=$4")
+        elif [[ $# != 1 ]]; then bad
+        fi
+        echo 'AutoWheel MOCK  http://127.0.0.1:8080  |  Ctrl+C'
+        set -- "$1" "lan:=$lan" "${extra[@]}" ;;
+    camera|person)
+        [[ $# == 2 && "$2" =~ ^/dev/video[0-9]+$ ]] || bad
+        device "$2" ;;
+    lidar)
+        [[ $# == 2 ]] || bad
+        serial "$2"; set -- lidar "$serial_path" ;;
+    tof)
+        [[ $# == 3 && "$2" =~ ^(left|right)$ && "$3" =~ ^(1|2)$ ]] || bad
+        device "/dev/i2c-$3" ;;
+    *) bad ;;
+esac
+if [[ ! -r "$ROOT/opt/ros/humble/setup.bash" ]]; then
+    echo 'ROS image unavailable. Run systemctl status opt-autowheel-ros.mount' >&2
+    exit 4
+fi
+mkdir -p "$WORK"/{ros,logs,captures,maps,config,reports}
+exec bwrap --die-with-parent --unshare-user --unshare-pid "${network[@]}" --clearenv \
+    --ro-bind "$ROOT" / --dev /dev --proc /proc --tmpfs /tmp --ro-bind /sys /sys \
+    --dev-bind /dev/shm /dev/shm --bind "$WORK" /work --ro-bind "$BASE/runtime" /aw/runtime \
+    "${devices[@]}" --chdir /work/ros --setenv HOME /work --setenv USER autowheel \
+    --setenv PATH /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    --setenv TERM "${TERM:-xterm}" --setenv LANG C.UTF-8 --setenv ROS_DISTRO humble \
+    --setenv PYTHONDONTWRITEBYTECODE 1 --setenv OPENBLAS_NUM_THREADS 1 \
+    --setenv FASTRTPS_DEFAULT_PROFILES_FILE /aw/runtime/shm.xml \
+    --setenv RMW_IMPLEMENTATION rmw_fastrtps_cpp --setenv ROS_DOMAIN_ID "$domain" --setenv ROS_LOG_DIR /work/logs \
+    /bin/bash /aw/runtime/start.sh "$@"

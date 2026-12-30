@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AutoWheel Demo
+Name[zh_TW]=AutoWheel 虛擬底盤
+Name[zh_CN]=AutoWheel 虚拟底盘
+Icon=utilities-terminal
+TryExec=/usr/local/bin/aw
+Exec=/usr/local/bin/aw demo
+Terminal=true
+Categories=Development;Science;

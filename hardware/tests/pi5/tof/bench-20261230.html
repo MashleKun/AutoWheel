@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoWheel | 2026-12-30 桌面驗證</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#152f40;font:15px/1.55
+"Segoe UI","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:920px;margin:auto;padding:4%;background:white}header,.cards,.row{display:grid;align-items:center}
+header{grid-template-columns:1fr auto;color:#08665e;font-weight:700;letter-spacing:1px}
+h1{font-size:clamp(23px,4vw,32px);margin:.4em 0}h2{font-size:18px;margin:1.2em 0 .5em;border-top:1px solid #d7e1e5;padding-top:.6em}
+p{margin:.5em 0;color:#425c6c}.cards{grid-template-columns:repeat(4,1fr);gap:8px}
+.cards div{padding:12px;background:#ebf6f4;color:#12554f;border-radius:8px;font-size:13px}
+strong{display:block;font-size:23px}table{border-collapse:collapse;width:100%;text-align:right}
+td,th{padding:5px;border-bottom:1px solid #e1e9ef}th:first-child{text-align:left}
+thead,.row:first-child{color:#486577;font-size:13px}
+.row{grid-template-columns:170px 1fr 68px 132px;text-align:right;gap:8px;padding:3px 0}
+.row span:first-child{text-align:left}.track{background:#eef3f7}
+i{display:block;height:10px;background:#107d75;min-width:2px}small{color:#486577}
+aside{background:#fff4df;color:#70470e;padding:10px;margin-top:12px;border-left:3px solid #c8841b}
+@media(max-width:640px){body{font-size:12px}.cards{grid-template-columns:1fr 1fr}
+.row{grid-template-columns:113px 1fr 42px 84px;gap:3px}.row:first-child,thead{font-size:11px}td,th{padding:3px}}
+@page{size:A4;margin:12mm}@media print{body{font-size:12px;background:white;print-color-adjust:exact}
+main{padding:0}h2{margin-top:.75em}.row{padding:2px 0}}
+</style><main><header>AutoWheel　/　BENCH TEST <span>2026.12.30</span></header>
+<h1>雙 ToF 換線對照與模擬停車測試</h1>
+<p>左側更換四條杜邦線，兩顆 VL53L1X 分別直連 Pi 5 的 I²C-1 和 I²C-2。裝置放在桌面，沒有接入輪椅動力系統。</p>
+<h2>01　實物同時運行 · 600 秒</h2>
+<section class="cards"><div>左 ToF<strong>10.0 Hz</strong>逾時 0　無效 2</div><div>右 ToF<strong>9.9 Hz</strong>逾時 0　無效 0</div><div>雷達 C1<strong>10.0 Hz</strong>逾時 0　無效 0</div><div>USB 相機<strong>17.7 Hz</strong>逾時 0　無效 0</div></section>
+<p>監測頁共取樣 2,361 次。平均頻率按訊息計數差計算。逾時及無效欄統計取樣時的狀態，不能排除兩次取樣間的短暫異常。</p>
+<h2>02　獨立測距 · 每輪 120 秒</h2>
+<table><thead><tr><th>線組</th><th>型號正確次數</th><th>有效距離</th><th>無效距離</th><th>最長更新間隔</th></tr></thead>
+<tbody><tr><th>原線 · 左</th><td>12,000 / 12,000</td><td>1,198</td><td>0</td><td>114 ms</td></tr><tr><th>原線 · 右</th><td>12,000 / 12,000</td><td>1,192</td><td>1</td><td>117 ms</td></tr><tr><th>新線 · 左</th><td>12,000 / 12,000</td><td>1,197</td><td>0</td><td>130 ms</td></tr><tr><th>新線 · 右</th><td>12,000 / 12,000</td><td>1,191</td><td>0</td><td>109 ms</td></tr></tbody></table>
+<p>換線前另有一次故障，左側兩種讀法均回傳 EA AA 10，正常為 EA CC 10。兩輪短測都通過，仍無法單獨判定原線損壞或接頭未插穩。</p>
+<h2>03　ROS 2 模擬故障 · 每項三輪</h2>
+<section><div class="row"><span>模擬情境</span><span>中位數 · 0 至 700 ms</span><b>ms</b><small>最小至最大 · ms</small></div>
+<div class="row"><span>視覺結果停止發布</span><span class="track"><i style="width:92.429%"></i></span><b>647.0</b><small>639.8 – 682.6</small></div><div class="row"><span>雷達掃描停止發布</span><span class="track"><i style="width:57.114%"></i></span><b>399.8</b><small>399.8 – 420.1</small></div><div class="row"><span>仲裁程式中止</span><span class="track"><i style="width:43.457%"></i></span><b>304.2</b><small>286.8 – 311.5</small></div><div class="row"><span>心跳訊號中斷</span><span class="track"><i style="width:41.157%"></i></span><b>288.1</b><small>286.6 – 311.5</small></div><div class="row"><span>左 ToF 停止更新</span><span class="track"><i style="width:42.286%"></i></span><b>296.0</b><small>282.1 – 299.7</small></div><div class="row"><span>右 ToF 停止更新</span><span class="track"><i style="width:41.786%"></i></span><b>292.5</b><small>290.9 – 295.8</small></div><div class="row"><span>右 ToF 傳回無效值</span><span class="track"><i style="width:1.643%"></i></span><b>11.5</b><small>2.5 – 20.4</small></div><div class="row"><span>左 ToF 距離突增</span><span class="track"><i style="width:2.200%"></i></span><b>15.4</b><small>2.7 – 15.6</small></div></section>
+<p>WSL2 本機測試由注入故障開始計時，到第一次收到模擬左右輪同時為零為止。停止發布需等候超時判斷。七項輸入故障在訊號恢復後仍保持停止，仲裁程式中止則由底盤看門狗歸零。</p>
+<aside>以上數據只反映桌面通訊及模擬軟件反應。實車防跌落、物理制動時間與停止距離均未驗證。</aside>
+</main></html>

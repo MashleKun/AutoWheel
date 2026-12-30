@@ -1,0 +1,9 @@
+[Unit]
+Description=Load AutoWheel on first use
+ConditionPathExists=/opt/autowheel/humble.sqfs
+
+[Automount]
+Where=/opt/autowheel/ros
+
+[Install]
+WantedBy=multi-user.target

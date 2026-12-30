@@ -1,0 +1,39 @@
+AutoWheel  |  Pi 5 離線直連
+
+一部電腦和 Pi 就夠用。手機熱點正常時，Pi 優先連手機。
+只用一張 Wi-Fi 網卡上網時，電腦直連 Pi 期間會暫時無法使用網上服務。
+需要同時上網，可先用手機的 USB 網絡共享讓電腦上網。
+
+① 查看結果
+開機約兩分鐘後，若手機顯示 Pi 已連線，電腦也連回 AuWhel。
+原 IP 仍為 10.107.72.122 時，雙擊同一資料夾的 AutoWheel-Campus.cmd。
+IP 已更改的話，在命令提示字元將以下「新IP」換成手機顯示的地址。
+
+    ssh -o HostName=新IP -tt -L 127.0.0.1:18083:127.0.0.1:18083 aw-pi "exec aw-campus"
+
+② 若看到 AutoWheel-Setup
+在電腦 Wi-Fi 清單選 AutoWheel-Setup，用之前為 Pi 另設的密碼連入。
+出現「無網際網路」很正常。先保持連線，不需要連另一部手機。
+雙擊同一資料夾的 AutoWheel-Direct.cmd。它會檢查 SSH、顯示狀態並啟動模擬。
+它會在本機保存最近一次連線檢查結果。可以把下一行貼進檔案總管地址欄查看。
+    %LOCALAPPDATA%\AutoWheel\Direct\last-test.txt
+如果顯示主機金鑰不符，請停下並核對裝置，不要關閉驗證。
+
+③ 開啟 10 樓校園模擬
+保留啟動視窗。直連版會自動打開瀏覽器，如未打開可手動輸入
+    http://127.0.0.1:18083/
+只開一個操作頁。這是模擬底盤，不會驅動輪椅。按 Ctrl+C 結束。
+
+④ 直連時的選用指令
+登入 Pi
+    ssh -o HostName=192.168.76.1 aw-pi
+在 Windows 命令提示字元執行以下其中一項。重新開機或關機都會斷開 SSH。
+先開啟手機 AuWhel，再讓 Pi 重新開機嘗試連手機
+    ssh -t -o HostName=192.168.76.1 aw-pi "sudo systemctl reboot"
+正常關機，待 Pi 關機後再斷電
+    ssh -t -o HostName=192.168.76.1 aw-pi "sudo systemctl poweroff"
+
+⑤ 兩邊都找不到 Pi
+等滿三分鐘，再查看一次 Wi-Fi 清單。讓 Pi 保持供電，不要帶電拔手指。
+電腦仍可獨立開啟專案內的 autowheel_ws\AutoWheel-Demo.cmd，
+然後開啟 http://127.0.0.1:18080/ 。這個入口不需連 Pi。

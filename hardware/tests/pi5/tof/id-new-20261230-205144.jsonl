@@ -1,0 +1,6 @@
+{"pairs": 1000, "seconds": 12.93, "counts": {"1-split": {"ok": 1000}, "1-combined": {"ok": 1000}, "2-split": {"ok": 1000}, "2-combined": {"ok": 1000}}, "errors": []}
+{"pairs": 2000, "seconds": 25.85, "counts": {"1-split": {"ok": 2000}, "1-combined": {"ok": 2000}, "2-split": {"ok": 2000}, "2-combined": {"ok": 2000}}, "errors": []}
+{"pairs": 3000, "seconds": 38.8, "counts": {"1-split": {"ok": 3000}, "1-combined": {"ok": 3000}, "2-split": {"ok": 3000}, "2-combined": {"ok": 3000}}, "errors": []}
+{"pairs": 4000, "seconds": 51.78, "counts": {"1-split": {"ok": 4000}, "1-combined": {"ok": 4000}, "2-split": {"ok": 4000}, "2-combined": {"ok": 4000}}, "errors": []}
+{"pairs": 5000, "seconds": 64.74, "counts": {"1-split": {"ok": 5000}, "1-combined": {"ok": 5000}, "2-split": {"ok": 5000}, "2-combined": {"ok": 5000}}, "errors": []}
+{"pairs": 6000, "seconds": 77.72, "counts": {"1-split": {"ok": 6000}, "1-combined": {"ok": 6000}, "2-split": {"ok": 6000}, "2-combined": {"ok": 6000}}, "errors": []}

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=AutoWheel local inventory
+Exec=/usr/local/bin/aw report
+TryExec=/usr/local/bin/aw
+Terminal=false
+NoDisplay=true
